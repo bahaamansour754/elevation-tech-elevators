@@ -43,20 +43,24 @@ css = (
 st.markdown(tag("style", css), unsafe_allow_html=True)
 
 logo_img = (
-    tag("img", "", src=f"data:image/jpeg;base64,{logo_data}", style="height:72px; width:auto; border-radius:10px; background:rgba(255,255,255,0.95); padding:5px; box-shadow:0 2px 8px rgba(0,0,0,0.25);")
+    tag("img", "", src=f"data:image/jpeg;base64,{logo_data}", style="height:82px; width:auto; border-radius:12px; background:#ffffff; padding:6px; box-shadow:0 4px 12px rgba(0,0,0,0.3);")
     if logo_data else ""
 )
-elev_img = (
-    tag("img", "", src=f"data:image/jpeg;base64,{bg_data}", style="height:72px; width:145px; object-fit:cover; border-radius:10px; opacity:0.65; border:1.5px solid rgba(186,230,253,0.5); box-shadow:0 2px 8px rgba(0,0,0,0.25);")
+elev_banner = (
+    tag("img", "", src=f"data:image/jpeg;base64,{bg_data}", style="width:100%; height:180px; object-fit:cover; border-radius:12px; opacity:0.88; margin-top:14px; border:1.5px solid rgba(186,230,253,0.45); display:block;")
     if bg_data else ""
 )
 hdr_brand = tag("div",
-    logo_img + elev_img + tag("div", tag("h1", "ELEVATION TECH — منصة هندسة وتركيبات المصاعد") + tag("p", "المواصفات الفنية والمخططات التنفيذية المعتمدة حسب كود البناء السعودي (SBC 1101) وكود (EN 81-20)")),
-    style="display:flex; align-items:center; gap:14px;"
+    logo_img + tag("div",
+        tag("h1", "ELEVATION TECH — منصة هندسة وتركيبات المصاعد", style="margin:0; font-size:25px; font-weight:900; color:#ffffff; text-shadow:0 2px 6px rgba(0,0,0,0.4);")
+        + tag("p", "المواصفات الفنية والمخططات التنفيذية المعتمدة حسب كود البناء السعودي (SBC 1101) وكود (EN 81-20)", style="margin:6px 0 0 0; font-size:13.5px; font-weight:700; color:#bae6fd;")
+    ),
+    style="display:flex; align-items:center; gap:16px;"
 )
-hdr_right = tag("div", tag("b", "Riyadh • KSA") + tag("br") + "Engineering & Field Operations", style="text-align:left; font-size:12px; color:#e0f2fe; white-space:nowrap;")
-st.markdown(tag("div", hdr_brand + hdr_right, class_="header-box"), unsafe_allow_html=True)
-
+hdr_right = tag("div", tag("b", "Riyadh • KSA", style="color:#ffffff;") + tag("br") + "Engineering & Field Operations", style="text-align:left; font-size:12px; color:#e0f2fe; white-space:nowrap;")
+hdr_top = tag("div", hdr_brand + hdr_right, style="display:flex; justify-content:space-between; align-items:center; width:100%;")
+hdr_full = tag("div", hdr_top + elev_banner, style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%); color:#ffffff; padding:20px 26px; border-radius:16px; margin-bottom:18px; border-bottom:4px solid #0284c7; box-shadow:0 8px 24px rgba(15,23,42,0.22); direction:rtl;")
+st.markdown(hdr_full, unsafe_allow_html=True)
 def signature_pad(pad_id="sig1", label="توقيع المهندس / الفني المعتمد (يعمل باللمس والماوس)"):
     js = (
         f"(function(){{const c=document.getElementById('{pad_id}'),x=c.getContext('2d');"
