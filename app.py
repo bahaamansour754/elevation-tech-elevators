@@ -273,72 +273,72 @@ with t1:
                 st.markdown(svg_cad + svg_3d, unsafe_allow_html=True)
                 pbtn_cad = tag("div", tag("button", "🖨️ طباعة اللوحة التنفيذية / حفظ PDF", onclick="window.parent.print()", style="background:#1e3a8a;color:white;border:none;padding:10px 24px;border-radius:10px;font-family:Cairo,sans-serif;font-weight:bold;font-size:14px;cursor:pointer;"), style="direction:rtl;text-align:center;margin-top:6px;")
                 components.html(pbtn_cad, height=55)
-          with t2:
-    st.subheader("🛠️ نموذج تقرير الصيانة الدورية للمصاعد")
-    m1, m2, m3 = st.columns(3)
-    m_client = m1.text_input("اسم العميل / المبنى:", key="m_cli")
-    m_loc = m2.text_input("المدينة / الحي (مثال: الرياض - السويدي):", "الرياض", key="m_loc")
-    m_type_v = m3.selectbox("نوع الزيارة:", ["صيانة وقائية شهرية", "بلاغ عطل طارئ", "فحص ما قبل التسليم"], key="m_tv")
-    chk1, chk2, chk3 = st.columns(3)
-    c_mach = chk1.checkbox("فحص الماكينة والفرامل ومستوى الزيت", True)
-    c_ropes = chk2.checkbox("فحص حبال الجر ومنظم السرعة (Governor)", True)
-    c_doors = chk3.checkbox("فحص كوالين وأمان الأبواب (Photocell)", True)
-    m_notes = st.text_area("ملاحظات الفني والتوصيات:", "تمت الصيانة والتشحيم واختبار دوائر الأمان والمصعد يعمل بكفاءة تامة.", key="m_nt")
-    if st.button("إصدار تقرير الصيانة المعتمد 📄", key="btn_m"):
-        items_m = tag("ul",
-            tag("li", tag("b", "الماكينة والفرامل: ") + ("✅ سليم ومطابق" if c_mach else "⚠️ يحتاج مراجعة"))
-            + tag("li", tag("b", "حبال الجر ومنظم السرعة: ") + ("✅ سليم ومطابق" if c_ropes else "⚠️ يحتاج مراجعة"))
-            + tag("li", tag("b", "الأبواب ودوائر الأمان: ") + ("✅ سليم ومطابق" if c_doors else "⚠️ يحتاج مراجعة"))
-            + tag("li", tag("b", "تقرير الفني: ") + m_notes),
-            style="line-height:1.9;color:#1e293b;font-size:13.5px;"
-        )
-        render_report_card("تقرير الصيانة الدورية للمصاعد", {"العميل": m_client or "غير محدد", "الموقع": m_loc, "نوع الزيارة": m_type_v}, items_m, "sig_maint")
+      with t2:
+st.subheader("🛠️ نموذج تقرير الصيانة الدورية للمصاعد")
+m1, m2, m3 = st.columns(3)
+m_client = m1.text_input("اسم العميل / المبنى:", key="m_cli")
+m_loc = m2.text_input("المدينة / الحي (مثال: الرياض - السويدي):", "الرياض", key="m_loc")
+m_type_v = m3.selectbox("نوع الزيارة:", ["صيانة وقائية شهرية", "بلاغ عطل طارئ", "فحص ما قبل التسليم"], key="m_tv")
+chk1, chk2, chk3 = st.columns(3)
+c_mach = chk1.checkbox("فحص الماكينة والفرامل ومستوى الزيت", True)
+c_ropes = chk2.checkbox("فحص حبال الجر ومنظم السرعة (Governor)", True)
+c_doors = chk3.checkbox("فحص كوالين وأمان الأبواب (Photocell)", True)
+m_notes = st.text_area("ملاحظات الفني والتوصيات:", "تمت الصيانة والتشحيم واختبار دوائر الأمان والمصعد يعمل بكفاءة تامة.", key="m_nt")
+if st.button("إصدار تقرير الصيانة المعتمد 📄", key="btn_m"):
+    items_m = tag("ul",
+        tag("li", tag("b", "الماكينة والفرامل: ") + ("✅ سليم ومطابق" if c_mach else "⚠️ يحتاج مراجعة"))
+        + tag("li", tag("b", "حبال الجر ومنظم السرعة: ") + ("✅ سليم ومطابق" if c_ropes else "⚠️ يحتاج مراجعة"))
+        + tag("li", tag("b", "الأبواب ودوائر الأمان: ") + ("✅ سليم ومطابق" if c_doors else "⚠️ يحتاج مراجعة"))
+        + tag("li", tag("b", "تقرير الفني: ") + m_notes),
+        style="line-height:1.9;color:#1e293b;font-size:13.5px;"
+    )
+    render_report_card("تقرير الصيانة الدورية للمصاعد", {"العميل": m_client or "غير محدد", "الموقع": m_loc, "نوع الزيارة": m_type_v}, items_m, "sig_maint")
 
 with t3:
-    st.subheader("🔍 نموذج تقرير المعاينة الفنية للموقع والبئر")
-    s1, s2, s3 = st.columns(3)
-    s_client = s1.text_input("اسم العميل / المالك:", key="s_cli")
-    s_loc = s2.text_input("موقع المشروع:", "الرياض", key="s_loc")
-    s_power = s3.selectbox("التغذية الكهربائية المتوفرة:", ["3 فاز - 380V / 60Hz", "3 فاز - 220V / 60Hz", "تحت التأسيس"], key="s_pw")
-    s4, s5, s6 = st.columns(3)
-    s_sw = s4.number_input("عرض البئر الفعلي بالطبيعة (سم):", 100, 450, 180, key="s_sw")
-    s_sd = s5.number_input("عمق البئر الفعلي بالطبيعة (سم):", 100, 450, 180, key="s_sd")
-    s_plumb = s6.selectbox("حالة شاقولية البئر والخرسانة:", ["ممتازة وجاهزة للتركيب", "تحتاج تكسير/تعديل بسيط", "تحتاج تدعيم هيكل حديدي"], key="s_pl")
-    s_notes = st.text_area("ملاحظات المهندس المعاين:", "تم رفع المقاسات الفعلية للبئر والحفرة والارتفاع العلوي.", key="s_nt")
-    if st.button("اعتماد تقرير المعاينة الفنية 📋", key="btn_s"):
-        body_s = tag("div",
-            tag("p", tag("b", "• المقاسات المرفوعة من الموقع: ") + f"{s_sw} × {s_sd} سم")
-            + tag("p", tag("b", "• التغذية الكهربائية: ") + s_power)
-            + tag("p", tag("b", "• حالة البئر الإنشائية: ") + s_plumb)
-            + tag("p", tag("b", "• ملاحظات المعاينة: ") + s_notes),
-            style="line-height:1.8;color:#1e293b;font-size:13.5px;"
-        )
-        render_report_card("تقرير المعاينة الفنية ورفع المقاسات", {"العميل": s_client or "غير محدد", "الموقع": s_loc, "الكود المرجعي": "SBC 1101"}, body_s, "sig_survey")
+st.subheader("🔍 نموذج تقرير المعاينة الفنية للموقع والبئر")
+s1, s2, s3 = st.columns(3)
+s_client = s1.text_input("اسم العميل / المالك:", key="s_cli")
+s_loc = s2.text_input("موقع المشروع:", "الرياض", key="s_loc")
+s_power = s3.selectbox("التغذية الكهربائية المتوفرة:", ["3 فاز - 380V / 60Hz", "3 فاز - 220V / 60Hz", "تحت التأسيس"], key="s_pw")
+s4, s5, s6 = st.columns(3)
+s_sw = s4.number_input("عرض البئر الفعلي بالطبيعة (سم):", 100, 450, 180, key="s_sw")
+s_sd = s5.number_input("عمق البئر الفعلي بالطبيعة (سم):", 100, 450, 180, key="s_sd")
+s_plumb = s6.selectbox("حالة شاقولية البئر والخرسانة:", ["ممتازة وجاهزة للتركيب", "تحتاج تكسير/تعديل بسيط", "تحتاج تدعيم هيكل حديدي"], key="s_pl")
+s_notes = st.text_area("ملاحظات المهندس المعاين:", "تم رفع المقاسات الفعلية للبئر والحفرة والارتفاع العلوي.", key="s_nt")
+if st.button("اعتماد تقرير المعاينة الفنية 📋", key="btn_s"):
+    body_s = tag("div",
+        tag("p", tag("b", "• المقاسات المرفوعة من الموقع: ") + f"{s_sw} × {s_sd} سم")
+        + tag("p", tag("b", "• التغذية الكهربائية: ") + s_power)
+        + tag("p", tag("b", "• حالة البئر الإنشائية: ") + s_plumb)
+        + tag("p", tag("b", "• ملاحظات المعاينة: ") + s_notes),
+        style="line-height:1.8;color:#1e293b;font-size:13.5px;"
+    )
+    render_report_card("تقرير المعاينة الفنية ورفع المقاسات", {"العميل": s_client or "غير محدد", "الموقع": s_loc, "الكود المرجعي": "SBC 1101"}, body_s, "sig_survey")
 
 with t4:
-    st.subheader("💰 إصدار عرض سعر فني ومالي (Quotation)")
-    q1, q2, q3 = st.columns(3)
-    q_client = q1.text_input("السادة / العميل:", key="q_cli")
-    q_origin = q2.selectbox("بلد المنشأ للماكينة والكنترول:", ["إيطالي (Sicor / Montanari + Vega)", "ألماني (Ziehl-Abegg)", "تركي / صيني مواصفات أوروبية"], key="q_or")
-    q_stops = q3.number_input("عدد الوقفات:", 2, 30, 4, key="q_st")
-    q4, q5, q6 = st.columns(3)
-    q_load = q4.selectbox("الحمولة:", ["450 كجم (6 أشخاص)", "630 كجم (8 أشخاص)", "800 كجم (10 أشخاص)", "1000 كجم (13 شخص)"], key="q_ld")
-    q_price = q5.number_input("السعر الإجمالي قبل الضريبة (ريال سعودي):", 20000, 500000, 65000, 1000, key="q_pr")
-    q_warr = q6.selectbox("الضمان والصيانة المجانية:", ["سنتان شاملة قطع الغيار + سنة صيانة مجانية", "5 سنوات على الماكينة + سنة صيانة مجانية"], key="q_wr")
-    if st.button("إصدار عرض السعر الرسمي 💼", key="btn_q"):
-        vat = round(q_price * 0.15, 2)
-        tot_vat = round(q_price + vat, 2)
-        st_th = "padding:8px;border:1px solid #cbd5e1;"
-        st_td = "padding:8px;border:1px solid #cbd5e1;"
-        rows_q = (
-            tag("tr", tag("th", "البند / المواصفة الفنية", style=st_th) + tag("th", "التفاصيل المعتمدة", style=st_th), style="background:#1e3a8a;color:white;")
-            + tag("tr", tag("td", "نظام التشغيل والمنشأ", style=st_td) + tag("td", q_origin, style=st_td))
-            + tag("tr", tag("td", "الحمولة وعدد الوقفات", style=st_td) + tag("td", f"{q_load} — {q_stops} وقفات", style=st_td))
-            + tag("tr", tag("td", "الضمان والصيانة", style=st_td) + tag("td", q_warr, style=st_td))
-            + tag("tr", tag("td", "المبلغ قبل الضريبة", style=st_td) + tag("td", tag("b", f"{q_price:,.2f} ريال سعودي"), style=st_td))
-            + tag("tr", tag("td", "ضريبة القيمة المضافة (15%)", style=st_td) + tag("td", f"{vat:,.2f} ريال سعودي", style=st_td))
-            + tag("tr", tag("td", tag("b", "الإجمالي شامل الضريبة (SAR)"), style=st_td) + tag("td", tag("b", f"{tot_vat:,.2f} ريال سعودي"), style=st_td), style="background:#eff6ff;color:#1e3a8a;")
-        )
-        body_q = tag("table", rows_q, style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;")
-        render_report_card("عرض سعر توريد وتركيب مصعد كهربائي", {"العميل": q_client or "غير محدد", "العملة": "ريال سعودي (SAR)", "صلاحية العرض": "15 يوماً من تاريخه"}, body_q, "sig_quote")
-      
+st.subheader("💰 إصدار عرض سعر فني ومالي (Quotation)")
+q1, q2, q3 = st.columns(3)
+q_client = q1.text_input("السادة / العميل:", key="q_cli")
+q_origin = q2.selectbox("بلد المنشأ للماكينة والكنترول:", ["إيطالي (Sicor / Montanari + Vega)", "ألماني (Ziehl-Abegg)", "تركي / صيني مواصفات أوروبية"], key="q_or")
+q_stops = q3.number_input("عدد الوقفات:", 2, 30, 4, key="q_st")
+q4, q5, q6 = st.columns(3)
+q_load = q4.selectbox("الحمولة:", ["450 كجم (6 أشخاص)", "630 كجم (8 أشخاص)", "800 كجم (10 أشخاص)", "1000 كجم (13 شخص)"], key="q_ld")
+q_price = q5.number_input("السعر الإجمالي قبل الضريبة (ريال سعودي):", 20000, 500000, 65000, 1000, key="q_pr")
+q_warr = q6.selectbox("الضمان والصيانة المجانية:", ["سنتان شاملة قطع الغيار + سنة صيانة مجانية", "5 سنوات على الماكينة + سنة صيانة مجانية"], key="q_wr")
+if st.button("إصدار عرض السعر الرسمي 💼", key="btn_q"):
+    vat = round(q_price * 0.15, 2)
+    tot_vat = round(q_price + vat, 2)
+    st_th = "padding:8px;border:1px solid #cbd5e1;"
+    st_td = "padding:8px;border:1px solid #cbd5e1;"
+    rows_q = (
+        tag("tr", tag("th", "البند / المواصفة الفنية", style=st_th) + tag("th", "التفاصيل المعتمدة", style=st_th), style="background:#1e3a8a;color:white;")
+        + tag("tr", tag("td", "نظام التشغيل والمنشأ", style=st_td) + tag("td", q_origin, style=st_td))
+        + tag("tr", tag("td", "الحمولة وعدد الوقفات", style=st_td) + tag("td", f"{q_load} — {q_stops} وقفات", style=st_td))
+        + tag("tr", tag("td", "الضمان والصيانة", style=st_td) + tag("td", q_warr, style=st_td))
+        + tag("tr", tag("td", "المبلغ قبل الضريبة", style=st_td) + tag("td", tag("b", f"{q_price:,.2f} ريال سعودي"), style=st_td))
+        + tag("tr", tag("td", "ضريبة القيمة المضافة (15%)", style=st_td) + tag("td", f"{vat:,.2f} ريال سعودي", style=st_td))
+        + tag("tr", tag("td", tag("b", "الإجمالي شامل الضريبة (SAR)"), style=st_td) + tag("td", tag("b", f"{tot_vat:,.2f} ريال سعودي"), style=st_td), style="background:#eff6ff;color:#1e3a8a;")
+    )
+    body_q = tag("table", rows_q, style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;")
+    render_report_card("عرض سعر توريد وتركيب مصعد كهربائي", {"العميل": q_client or "غير محدد", "العملة": "ريال سعودي (SAR)", "صلاحية العرض": "15 يوماً من تاريخه"}, body_q, "sig_quote")
+  
