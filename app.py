@@ -309,9 +309,9 @@ with t1:
                 inner_3d = defs_3d + shaft_3d + mr_svg + pit_3d + floors_3d + ropes_3d + cwt_3d + cab_3d + dims_3d
                 svg_3d = tag("div", tag("div", "🏗️ المقطع الرأسي الهندسي للبئر (Elevation Section A-A)", style="font-weight:bold;color:#0f172a;margin-bottom:6px;font-size:14px;direction:rtl;") + tag("svg", inner_3d, viewBox=f"0 0 540 {int(H_tot)}", style="width:100%;max-width:560px;height:auto;font-family:sans-serif;"), style="margin-top:14px;text-align:center;background:#ffffff;padding:12px;border-radius:14px;border:1px solid #cbd5e1;direction:ltr;")
 
-                st.success(f"✅ الكابينة الصافية: {int(cab_w)} × {int(cab_d)} سم | الحمولة: {load} كجم ({prs} أشخاص) | {shaft_mat}")
-                st.markdown(svg_cad + svg_3d, unsafe_allow_html=True)
-                pbtn_cad = tag("div", tag("button", "🖨️ طباعة اللوحة التنفيذية / حفظ PDF", onclick="window.parent.print()", style="background:#1e3a8a;color:white;border:none;padding:10px 24px;border-radius:10px;font-family:Cairo,sans-serif;font-weight:bold;font-size:14px;cursor:pointer;"), style="direction:rtl;text-align:center;margin-top:6px;")
+                intro_cad = tag("p", f"تتشرف شركة <b>Elevation Tech</b> بتقديم المخطط التنفيذي والمواصفات الفنية للبئر وفق كود البناء السعودي <b>(SBC 1101)</b> والكود الأوروبي <b>(EN 81-20)</b>.", style="background:#f8fafc;border-right:4px solid #0284c7;padding:10px 14px;border-radius:8px;font-size:13px;color:#1e293b;")
+                render_report_card("المخطط التنفيذي والمواصفات الفنية للبئر", {"الحمولة": f"{load} كجم ({prs} أشخاص)", "الوقفات والسرعة": f"{stops} وقفات | {speed}", "أبعاد البئر والكابينة": f"{sw}×{sd} سم / {int(cab_w)}×{int(cab_d)} سم"}, intro_cad + svg_cad + svg_3d, "sig_cad")
+                
                 components.html(pbtn_cad, height=55)
 with t2:
     st.subheader("🛠️ نموذج تقرير الصيانة الدورية للمصاعد")
