@@ -62,7 +62,7 @@ def render_report_card(title, meta_dict, body_html, pad_id):
     signature_pad(pad_id=pad_id)
     pbtn = tag("div", tag("button", "🖨️ طباعة / حفظ التقرير PDF", onclick="window.parent.print()", style="background:#059669;color:white;border:none;padding:8px 18px;border-radius:8px;font-family:Cairo,sans-serif;font-weight:bold;cursor:pointer;"), style="direction:rtl;text-align:left;")
     components.html(pbtn, height=48)
-    t1, t2, t3, t4 = st.tabs([
+t1, t2, t3, t4 = st.tabs([
     "📐 المخطط الهندسي للبئر (Shop Drawing)",
     "🛠️ تقرير الصيانة الدورية",
     "🔍 تقرير المعاينة الفنية",
