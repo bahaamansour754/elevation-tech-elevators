@@ -273,7 +273,7 @@ with t1:
                 st.markdown(svg_cad + svg_3d, unsafe_allow_html=True)
                 pbtn_cad = tag("div", tag("button", "🖨️ طباعة اللوحة التنفيذية / حفظ PDF", onclick="window.parent.print()", style="background:#1e3a8a;color:white;border:none;padding:10px 24px;border-radius:10px;font-family:Cairo,sans-serif;font-weight:bold;font-size:14px;cursor:pointer;"), style="direction:rtl;text-align:center;margin-top:6px;")
                 components.html(pbtn_cad, height=55)
-      with t2:
+with t2:
 st.subheader("🛠️ نموذج تقرير الصيانة الدورية للمصاعد")
 m1, m2, m3 = st.columns(3)
 m_client = m1.text_input("اسم العميل / المبنى:", key="m_cli")
