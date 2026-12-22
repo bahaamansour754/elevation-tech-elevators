@@ -9,20 +9,49 @@ def tag(t, body="", **a):
 
 st.set_page_config(page_title="Elevation Tech | منصة هندسة المصاعد", page_icon="🛗", layout="wide")
 
+import base64, os
+
+def img_b64(path):
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return base64.b64encode(f.read()).decode()
+    return ""
+
+logo_data = img_b64("logo.png")
+bg_data = img_b64("bg_elevators.png") or img_b64("bg_elevators.jpg")
+
+bg_style = (
+    f"background: linear-gradient(135deg, rgba(15,23,42,0.82) 0%, rgba(30,58,138,0.75) 100%), url('data:image/png;base64,{bg_data}') center/cover no-repeat;"
+    if bg_data else
+    "background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);"
+)
+
 css = (
     "@import url('https://googleapis.com');"
     "html, body, [class*='css'] { font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; }"
-    ".header-box { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: white; padding: 18px 24px; border-radius: 14px; margin-bottom: 18px; border-bottom: 4px solid #0284c7; display: flex; justify-content: space-between; align-items: center; }"
-    ".header-box h1 { margin: 0; font-size: 24px; font-weight: 900; }"
-    ".header-box p { margin: 4px 0 0 0; font-size: 13px; color: #bae6fd; }"
+    f".header-box {{ {bg_style} color: white; padding: 20px 26px; border-radius: 16px; margin-bottom: 18px; border-bottom: 4px solid #0284c7; display: flex; justify-content: space-between; align-items: center; gap: 16px; box-shadow: 0 6px 20px rgba(15,23,42,0.18); -webkit-print-color-adjust: exact; print-color-adjust: exact; }}"
+    ".header-box h1 { margin: 0; font-size: 23px; font-weight: 900; }"
+    ".header-box p { margin: 5px 0 0 0; font-size: 13px; color: #bae6fd; }"
+    ".report-footer { margin-top: 18px; padding-top: 10px; border-top: 2px solid #1e3a8a; display: flex; justify-content: space-between; font-size: 11px; color: #475569; }"
     "div.stButton > button { background: linear-gradient(90deg, #1e3a8a, #0284c7); color: white; font-weight: 700; border-radius: 10px; padding: 10px 20px; border: none; width: 100%; }"
-    "@media print { header, footer, .stTabs [data-baseweb='tab-list'], .stButton, .no-print { display: none !important; } .block-container { padding: 0 !important; max-width: 100% !important; } }"
+    "@media print {"
+    "  header, footer, [data-baseweb='tab-list'], .stButton, .stNumberInput, .stSelectbox, .stTextInput, .stTextArea, .stCheckbox, .stRadio, [data-testid='stSubheader'], [data-testid='stToolbar'], [data-testid='stDecoration'], .no-print { display: none !important; }"
+    "  .block-container { padding: 10px !important; max-width: 100% !important; }"
+    "  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }"
+    "}"
 )
 st.markdown(tag("style", css), unsafe_allow_html=True)
 
-hdr_left = tag("div", tag("h1", "🛗 ELEVATION TECH — منصة هندسة وتركيبات المصاعد") + tag("p", "المواصفات الفنية والمخططات التنفيذية المعتمدة حسب كود البناء السعودي (SBC 1101) وكود (EN 81-20)"))
-hdr_right = tag("div", tag("b", "Riyadh • KSA") + tag("br") + "Engineering & Field Operations", style="text-align:left; font-size:12px; color:#e0f2fe;")
-st.markdown(tag("div", hdr_left + hdr_right, class_="header-box"), unsafe_allow_html=True)
+logo_img = (
+    tag("img", "", src=f"data:image/png;base64,{logo_data}", style="height:68px; width:auto; border-radius:10px; background:rgba(255,255,255,0.94); padding:5px; box-shadow:0 2px 8px rgba(0,0,0,0.25);")
+    if logo_data else ""
+)
+hdr_brand = tag("div",
+    logo_img + tag("div", tag("h1", "ELEVATION TECH — منصة هندسة وتركيبات المصاعد") + tag("p", "المواصفات الفنية والمخططات التنفيذية المعتمدة حسب كود البناء السعودي (SBC 1101) وكود (EN 81-20)")),
+    style="display:flex; align-items:center; gap:16px;"
+)
+hdr_right = tag("div", tag("b", "Riyadh • KSA") + tag("br") + "Engineering & Field Operations", style="text-align:left; font-size:12px; color:#e0f2fe; white-space:nowrap;")
+st.markdown(tag("div", hdr_brand + hdr_right, class_="header-box"), unsafe_allow_html=True)
 
 def signature_pad(pad_id="sig1", label="توقيع المهندس / الفني المعتمد (يعمل باللمس والماوس)"):
     js = (
@@ -41,23 +70,34 @@ def signature_pad(pad_id="sig1", label="توقيع المهندس / الفني �
     box = tag("div",
         tag("div", f"✍️ {label}", style="font-weight:bold;font-size:13px;color:#1e3a8a;margin-bottom:4px;")
         + tag("canvas", " ", id=pad_id, width="520", height="130", style="border:1.5px dashed #0284c7;border-radius:10px;background:#f8fafc;touch-action:none;width:100%;max-width:520px;cursor:crosshair;")
-        + tag("div", tag("button", "🗑️ مسح التوقيع", type="button", onclick=f"clr_{pad_id}()", style="background:#ef4444;color:white;border:none;padding:4px 14px;border-radius:6px;font-size:12px;cursor:pointer;"), style="margin-top:5px;"),
+        + tag("div", tag("button", "🗑️ مسح التوقيع", type="button", onclick=f"clr_{pad_id}()", class_="no-print", style="background:#ef4444;color:white;border:none;padding:4px 14px;border-radius:6px;font-size:12px;cursor:pointer;"), style="margin-top:5px;"),
         style="direction:rtl;font-family:Cairo,sans-serif;margin:8px 0;"
     ) + tag("script", js)
     components.html(box, height=195)
 
 def render_report_card(title, meta_dict, body_html, pad_id):
+    wm_html = (
+        tag("img", "", src=f"data:image/png;base64,{logo_data}", style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:260px;opacity:0.08;pointer-events:none;z-index:0;")
+        if logo_data else
+        tag("div", "ELEVATION TECH", style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-20deg);font-size:44px;font-weight:900;color:#1e3a8a;opacity:0.07;pointer-events:none;z-index:0;white-space:nowrap;")
+    )
     rows_html = "".join(
         tag("div", tag("span", k, style="color:#64748b;font-size:11px;") + tag("br") + tag("b", str(v), style="color:#0f172a;font-size:13px;"), style="background:#f8fafc;padding:8px 12px;border-radius:8px;border-right:3px solid #0284c7;")
         for k, v in meta_dict.items()
     )
     top_bar = tag("div",
-        tag("div", tag("div", title, style="font-size:18px;font-weight:900;color:#1e3a8a;") + tag("div", "Elevation Tech • Riyadh, KSA • SBC 1101", style="font-size:11px;color:#64748b;"))
+        tag("div", tag("div", title, style="font-size:18px;font-weight:900;color:#1e3a8a;") + tag("div", "Elevation Tech • الرياض - المملكة العربية السعودية • SBC 1101", style="font-size:11px;color:#64748b;"))
         + tag("div", f"📅 {datetime.now().strftime('%Y-%m-%d')}", style="background:#eff6ff;color:#1e3a8a;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12px;"),
-        style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;"
+        style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;position:relative;z-index:1;"
     )
-    grid = tag("div", rows_html, style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:14px;")
-    card = tag("div", top_bar + grid + body_html, style="background:#ffffff;border:1.5px solid #1e3a8a;border-radius:14px;padding:18px;margin-top:12px;direction:rtl;")
+    grid = tag("div", rows_html, style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:14px;position:relative;z-index:1;")
+    body_wrap = tag("div", body_html, style="position:relative;z-index:1;")
+    footer_bar = tag("div",
+        tag("span", "Elevation Tech Elevators • الرياض، المملكة العربية السعودية")
+        + tag("span", "معتمد وفق كود البناء السعودي SBC 1101 وكود EN 81-20"),
+        class_="report-footer", style="position:relative;z-index:1;"
+    )
+    card = tag("div", wm_html + top_bar + grid + body_wrap + footer_bar, style="position:relative;overflow:hidden;background:#ffffff;border:1.5px solid #1e3a8a;border-radius:14px;padding:18px;margin-top:12px;direction:rtl;")
     st.markdown(card, unsafe_allow_html=True)
     signature_pad(pad_id=pad_id)
     pbtn = tag("div", tag("button", "🖨️ طباعة / حفظ التقرير PDF", onclick="window.parent.print()", style="background:#059669;color:white;border:none;padding:8px 18px;border-radius:8px;font-family:Cairo,sans-serif;font-weight:bold;cursor:pointer;"), style="direction:rtl;text-align:left;")
