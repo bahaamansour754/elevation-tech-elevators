@@ -312,7 +312,7 @@ with t1:
                 intro_cad = tag("p", f"تتشرف شركة <b>Elevation Tech</b> بتقديم المخطط التنفيذي والمواصفات الفنية للبئر وفق كود البناء السعودي <b>(SBC 1101)</b> والكود الأوروبي <b>(EN 81-20)</b>.", style="background:#f8fafc;border-right:4px solid #0284c7;padding:10px 14px;border-radius:8px;font-size:13px;color:#1e293b;")
                 render_report_card("المخطط التنفيذي والمواصفات الفنية للبئر", {"الحمولة": f"{load} كجم ({prs} أشخاص)", "الوقفات والسرعة": f"{stops} وقفات | {speed}", "أبعاد البئر والكابينة": f"{sw}×{sd} سم / {int(cab_w)}×{int(cab_d)} سم"}, intro_cad + svg_cad + svg_3d, "sig_cad")
                 
-                components.html(pbtn_cad, height=55)
+                
 with t2:
     st.subheader("🛠️ نموذج تقرير الصيانة الدورية للمصاعد")
     m1, m2, m3 = st.columns(3)
