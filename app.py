@@ -17,7 +17,7 @@ def img_b64(path):
             return base64.b64encode(f.read()).decode()
     return ""
 
-logo_data = img_b64("logo.png")
+logo_data = img_b64("elevation logo.jpeg") or img_b64("logo.png")
 bg_data = img_b64("bg_elevators.png") or img_b64("bg_elevators.jpg")
 
 bg_style = (
