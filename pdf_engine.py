@@ -283,7 +283,7 @@ def build_shop_drawing_pdf(d):
     oy = by + 13 + ((bh - 26) - D) / 2 + 12
     wt = 15
     is_tele = "تلسكوبي" in d["dtype"] or "Telescopic" in d["dtype"]
-    is_180 = "180°" in d["doors_cfg"]
+    is_180 = "180" in d["doors_cfg"] or "مقابل" in d["doors_cfg"]
     is_rear = "خلف" in d["cw"]
     is_right = "يمين" in d["cw"]
 
