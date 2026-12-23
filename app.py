@@ -118,6 +118,9 @@ t1, t2, t3, t4 = st.tabs([
 ])
 
 with t1:
+    p1, p2 = st.columns(2)
+    proj_client = p1.text_input("اسم العميل / المشروع:", "مشروع سكني / تجاري - الرياض", key="p_cli")
+    proj_loc = p2.text_input("عنوان المشروع / الموقع:", "الرياض - المملكة العربية السعودية", key="p_loc")
     c1, c2, c3 = st.columns(3)
     sw = c1.number_input("عرض البئر الصافي (سم):", 100, 450, 180)
     sd = c2.number_input("عمق البئر الصافي (سم):", 100, 450, 180)
@@ -210,7 +213,7 @@ with t1:
                 wall_fill = "#e2e8f0" if is_steel else "url(#concHatch)"
                 walls_svg = el("rect", x=ox-wt_c, y=oy-wt_c, width=W+wt_c*2, height=D+wt_c*2, fill=wall_fill, stroke="#0f172a", stroke_width="1.3") + el("rect", x=ox, y=oy, width=W, height=D, fill="#ffffff", stroke="#0f172a", stroke_width="1.1")
                 cl_svg = el("line", x1=ox-14, y1=ry, x2=ox+W+14, y2=ry, stroke="#0284c7", stroke_width="0.8", stroke_dasharray="8,3,2,3") + el("line", x1=ox+W/2, y1=oy-14, x2=ox+W/2, y2=oy+D+14, stroke="#0284c7", stroke_width="0.8", stroke_dasharray="8,3,2,3") + tx(ox+W+18, ry+2.5, "CL", font_size="6.5", font_weight="bold", fill="#0284c7") + tx(ox+W/2, oy-17, "CL", font_size="6.5", font_weight="bold", fill="#0284c7", text_anchor="middle")
-                beams_svg = el("rect", x=ox-6, y=ry-22, width=W+12, height=4.5, fill="#cbd5e1", stroke="#0f172a", stroke_width="0.95") + el("rect", x=ox-6, y=ry-14.5, width=W+12, height=4.5, fill="#cbd5e1", stroke="#0f172a", stroke_width="0.95") + el("rect", x=ox-6, y=oy+D-33, width=W+12, height=4.5, fill="#cbd5e1", stroke="#0f172a", stroke_width="0.95") + el("rect", x=ox-6, y=oy+D-25.5, width=W+12, height=4.5, fill="#cbd5e1", stroke="#0f172a", stroke_width="0.95")
+                
                 rl_x, rr_x = cx - 8, cx + cw_px + 8
                 if is_90:
                     r1_x, r1_y = cx - 7, cy + 12
@@ -221,8 +224,8 @@ with t1:
                     b_r = el("path", d=f"M{ox+W},{ry-11} h-{ox+W-rr_x-10} v22 h{ox+W-rr_x-10} v-3 h-{ox+W-rr_x-13} v-16 h{ox+W-rr_x-13} z", fill="#cbd5e1", stroke="#0f172a", stroke_width="0.7")
                     rail_l = b_l + el("path", d=f"M{rl_x-10},{ry-6} h3 v12 h-3 z M{rl_x-7},{ry-1.5} h8 v3 h-8 z", fill="#0f172a") + el("rect", x=rl_x-1.5, y=ry-5, width=7, height=10, fill="none", stroke="#0f172a", stroke_width="1")
                     rail_r = b_r + el("path", d=f"M{rr_x+10},{ry-6} h-3 v12 h3 z M{rr_x+7},{ry-1.5} h-8 v3 h8 z", fill="#0f172a") + el("rect", x=rr_x-5.5, y=ry-5, width=7, height=10, fill="none", stroke="#0f172a", stroke_width="1")
-                    crosshead = el("rect", x=rl_x+5.5, y=ry-2.5, width=(rr_x-rl_x-11), height=5, fill="#e2e8f0", stroke="#0f172a", stroke_width="0.6")
-                    rails_svg = beams_svg + crosshead + rail_l + rail_r
+                    
+                    rails_svg = rail_l + rail_r
 
                 if not is_rear:
                     cwt_w_px = 11
@@ -316,9 +319,20 @@ with t1:
                 dims_3d = dim_v(y_top, y_fl_top, sx_3d-36, f"OH = {int(oh_cm)} cm", "#0284c7", -12) + dim_v(y_fl_top, y_fl_g, sx_3d-36, f"Travel ({stops} Stops)", "#0f172a", -12) + dim_v(y_fl_g, y_pit_bot, sx_3d-36, f"Pit = {int(pit_cm)} cm", "#dc2626", -12) + dim_h(sx_3d, sx_3d+sw_3d, y_pit_bot+26, f"عرض البئر = {int(sw)} سم", "#0f172a", y_pit_bot+42)
                 inner_3d = defs_3d + shaft_3d + mr_svg + pit_3d + floors_3d + ropes_3d + cwt_3d + cab_3d + dims_3d
                 svg_3d = tag("div", tag("div", "🏗️ المقطع الرأسي الهندسي للبئر (Elevation Section A-A)", style="font-weight:bold;color:#0f172a;margin-bottom:6px;font-size:14px;direction:rtl;") + tag("svg", inner_3d, viewBox=f"0 0 540 {int(H_tot)}", style="width:100%;max-width:560px;height:auto;font-family:sans-serif;"), style="margin-top:14px;text-align:center;background:#ffffff;padding:12px;border-radius:14px;border:1px solid #cbd5e1;direction:ltr;")
-
-                intro_cad = tag("p", f"تتشرف شركة <b>Elevation Tech</b> بتقديم المخطط التنفيذي والمواصفات الفنية للبئر وفق كود البناء السعودي <b>(SBC 1101)</b> والكود الأوروبي <b>(EN 81-20)</b>.", style="background:#f8fafc;border-right:4px solid #0284c7;padding:10px 14px;border-radius:8px;font-size:13px;color:#1e293b;")
-                render_report_card("المخطط التنفيذي والمواصفات الفنية للبئر", {"الحمولة": f"{load} كجم ({prs} أشخاص)", "الوقفات والسرعة": f"{stops} وقفات | {speed}", "أبعاد البئر والكابينة": f"{sw}×{sd} سم / {int(cab_w)}×{int(cab_d)} سم"}, intro_cad + svg_cad + svg_3d, "sig_cad")
+                spec_tbl = f"""<table style="width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;">
+                <tr style="background:#1e3a8a;color:#fff;"><th style="padding:8px;border:1px solid #cbd5e1;text-align:right;">البند الهندسي</th><th style="padding:8px;border:1px solid #cbd5e1;text-align:right;">القيمة المعتمدة</th><th style="padding:8px;border:1px solid #cbd5e1;text-align:right;">البند الهندسي</th><th style="padding:8px;border:1px solid #cbd5e1;text-align:right;">القيمة المعتمدة</th></tr>
+                <tr><td style="padding:7px;border:1px solid #cbd5e1;"><b>اسم العميل / المشروع</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{proj_client}</td><td style="padding:7px;border:1px solid #cbd5e1;"><b>عنوان المشروع</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{proj_loc}</td></tr>
+                <tr style="background:#f8fafc;"><td style="padding:7px;border:1px solid #cbd5e1;"><b>أبعاد البئر الصافية</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{sw} × {sd} سم</td><td style="padding:7px;border:1px solid #cbd5e1;"><b>أبعاد الكابينة الصافية</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{int(cab_w)} × {int(cab_d)} سم</td></tr>
+                <tr><td style="padding:7px;border:1px solid #cbd5e1;"><b>الحمولة والسعة</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{load} كجم ({prs} أشخاص)</td><td style="padding:7px;border:1px solid #cbd5e1;"><b>عدد الوقفات والسرعة</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{stops} وقفات | {speed}</td></tr>
+                <tr style="background:#f8fafc;"><td style="padding:7px;border:1px solid #cbd5e1;"><b>نظام الجر والماكينة</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{m_type}</td><td style="padding:7px;border:1px solid #cbd5e1;"><b>نوع وفتحة الباب</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{dtype} ({door_op} سم)</td></tr>
+                <tr><td style="padding:7px;border:1px solid #cbd5e1;"><b>سكك الكابينة / الثقل</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{car_rail} / {cwt_rail}</td><td style="padding:7px;border:1px solid #cbd5e1;"><b>الحفرة (Pit) / العلوي (OH)</b></td><td style="padding:7px;border:1px solid #cbd5e1;">{pit_cm} سم / {oh_cm} سم</td></tr>
+                </table>"""
+                intro_cad = tag("p", f"تتشرف شركة <b>Elevation Tech</b> بتقديم التقرير الهندسي والمخطط التنفيذي (Shop Drawing) لمشروع <b>({proj_client})</b> — <b>({proj_loc})</b>، والمصمم طبقاً لاشتراطات كود البناء السعودي <b>(SBC 1101)</b> والكود الأوروبي <b>(EN 81-20)</b>.", style="background:#f8fafc;border-right:4px solid #0284c7;padding:10px 14px;border-radius:8px;font-size:13px;color:#1e293b;")
+                p2_cad = tag("div", svg_cad, style="page-break-before:always; break-before:page; padding-top:8px;")
+                p3_sec = tag("div", svg_3d, style="page-break-before:always; break-before:page; padding-top:8px;")
+                render_report_card("المخطط التنفيذي والمواصفات الفنية للبئر", {"العميل / المشروع": proj_client, "عنوان المشروع": proj_loc, "هيكل البئر": shaft_mat}, intro_cad + spec_tbl + p2_cad + p3_sec, "sig_cad")
+                
+                
                 
                 
 with t2:
