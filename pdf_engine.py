@@ -16,12 +16,22 @@ def ar(text):
     return get_display(reshaped)
 
 def register_arabic_font():
-    for path in ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "DejaVuSans.ttf"]:
-        if os.path.exists(path):
-            pdfmetrics.registerFont(TTFont("ArFont", path))
-            pdfmetrics.registerFont(TTFont("ArFontBold", path))
-            return "ArFont", "ArFontBold"
+    found_reg, found_bold = None, None
+    for root, _, files in os.walk("/usr/share/fonts"):
+        for f in files:
+            fl = f.lower()
+            if ("amiri" in fl or "notosansarabic" in fl or "notonaskharabic" in fl) and fl.endswith(".ttf"):
+                full = os.path.join(root, f)
+                if "bold" in fl:
+                    found_bold = full
+                elif not found_reg:
+                    found_reg = full
+    if found_reg:
+        pdfmetrics.registerFont(TTFont("ArFont", found_reg))
+        pdfmetrics.registerFont(TTFont("ArFontBold", found_bold or found_reg))
+        return "ArFont", "ArFontBold"
     return "Helvetica", "Helvetica-Bold"
+    
 
 def draw_header_footer(c, w, h, f_reg, f_bold, page_num, total_pages, doc_title):
     # Top Navy Banner
@@ -367,6 +377,46 @@ def build_shop_drawing_pdf(d):
         cx1, cx2, cwt_y = ox + (W - cwt_w) / 2, ox + (W + cwt_w) / 2, oy + D - 22
         c.setFillColor(colors.HexColor("#94a3b8"))
         c.rect(cx1, cwt_y, cwt_w, 10, fill=1, stroke=1)
+        
+        # 5. Detailed Landing & Car Doors Assembly (Jambs, Sill, Leaves, Operator)
+    def draw_cad_door(dx, dy, dw, top=False):
+        y_ld = dy if top else dy - wt
+        c.setFillColor(colors.HexColor("#475569"))
+        c.setStrokeColor(colors.HexColor("#0f172a"))
+        c.rect(dx - 6, y_ld, 6, wt, fill=1, stroke=1)
+        c.rect(dx + dw, y_ld, 6, wt, fill=1, stroke=1)
+        c.setFillColor(colors.white)
+        c.setStrokeColor(colors.HexColor("#059669"))
+        c.setLineWidth(1.2)
+        c.rect(dx, y_ld + 3, dw, wt - 6, fill=1, stroke=1)
+        if is_tele:
+            c.line(dx + dw * 0.5, y_ld + 4, dx + dw * 0.5, y_ld + wt - 4)
+        else:
+            c.line(dx + dw / 2, y_ld + 3, dx + dw / 2, y_ld + wt - 3)
+        y_cd = (cy + cd_px) if top else (cy - 7)
+        c.setFillColor(colors.HexColor("#bae6fd"))
+        c.setStrokeColor(colors.HexColor("#0284c7"))
+        c.rect(dx, y_cd, dw, 7, fill=1, stroke=1)
+
+    sx_door = ox + (W - dop_px) / 2
+    draw_cad_door(sx_door, oy, dop_px, top=False)
+    if is_180:
+        draw_cad_door(sx_door, oy + D, dop_px, top=True)
+
+    # 6. Complete AutoCAD Dimension Chains (Doors, Jambs, Brackets, Shaft, DBG)
+    jamb_l = int((d["sw"] - d["door_op"]) * 5)
+    jamb_r = int(d["sw"] * 10 - d["door_op"] * 10 - jamb_l)
+    brk_l_mm = int((rl_x - ox) / sc * 10)
+    brk_r_mm = int((ox + W - rr_x) / sc * 10)
+    draw_dim_h(c, ox, rl_x, ry + 16, f"BRK {brk_l_mm}", f_bold, "#475569", above=True)
+    draw_dim_h(c, rr_x, ox + W, ry + 16, f"BRK {brk_r_mm}", f_bold, "#475569", above=True)
+    draw_dim_h(c, rl_x, rr_x, oy + D + wt + 18, f"CAR DBG {int((d['cab_w']+18)*10)}", f_bold, "#1e3a8a", above=True)
+    draw_dim_h(c, ox, sx_door, oy - wt - 14, f"{jamb_l}", f_bold, "#0f172a", above=False)
+    draw_dim_h(c, sx_door, sx_door + dop_px, oy - wt - 14, f"OPENING {int(d['door_op']*10)}", f_bold, "#059669", above=False)
+    draw_dim_h(c, sx_door + dop_px, ox + W, oy - wt - 14, f"{jamb_r}", f_bold, "#0f172a", above=False)
+    draw_dim_h(c, ox, ox + W, oy - wt - 30, f"SHAFT WIDTH {int(d['sw']*10)}", f_bold, "#0284c7", above=False)
+    draw_dim_v(c, oy, oy + D, ox + W + wt + 16, f"SHAFT DEPTH {int(d['sd']*10)}", f_bold, "#0284c7", left=False)
+    
         
     c.showPage()
 
