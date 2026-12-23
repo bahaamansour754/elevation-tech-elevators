@@ -322,8 +322,11 @@ def build_shop_drawing_pdf(d):
         c.rect(ox, oy, W, D, fill=1, stroke=1)
 
     # 2. Cabin + Sling + Plumb Centerlines
-    cx = ox + (W - cw_px) / 2 + (-10 if is_right else (10 if not is_rear else 0))
-    cy = oy + (D - cd_px) / 2 if is_180 else oy + 26
+    door_zone = 15 * sc
+    if is_180:
+        cd_px = min(cd_px, D - 2 * door_zone)
+    cx = ox + (W - cw_px) / 2 + (-8 if is_right else (8 if not is_rear else 0))
+    cy = oy + door_zone
     ry = cy + cd_px / 2
 
     c.setFillColor(colors.HexColor("#e2e8f0"))
@@ -409,7 +412,7 @@ def build_shop_drawing_pdf(d):
         c.setStrokeColor(colors.HexColor("#059669"))
         c.setLineWidth(1.2)
         c.rect(dx, y_ld + 3, dw, wt - 6, fill=1, stroke=1)
-        y_cd = (cy + cd_px) if top else (cy - 8)
+        y_cd = (cy + cd_px) if top else (cy - 9)
         c.setFillColor(colors.HexColor("#0284c7"))
         c.setStrokeColor(colors.HexColor("#0f172a"))
         c.rect(dx - 10, y_cd, dw + 20, 8, fill=1, stroke=1)
