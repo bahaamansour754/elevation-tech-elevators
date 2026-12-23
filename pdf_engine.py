@@ -9,10 +9,10 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Table, TableStyle
 
+
 def ar(text):
-    if not text:
-        return ""
-    return get_display(arabic_reshaper.reshape(str(text)))
+    return get_display(arabic_reshaper.reshape(str(text))) if text else ""
+
 
 def register_arabic_font():
     found_reg, found_bold = None, None
@@ -31,6 +31,7 @@ def register_arabic_font():
         return "ArFont", "ArFontBold"
     return "Helvetica", "Helvetica-Bold"
 
+
 def draw_header_footer(c, w, h, f_reg, f_bold, page_num, total_pages, doc_title):
     c.setFillColor(colors.HexColor("#0f172a"))
     c.rect(24, h - 70, w - 48, 50, fill=1, stroke=0)
@@ -41,7 +42,7 @@ def draw_header_footer(c, w, h, f_reg, f_bold, page_num, total_pages, doc_title)
     if logo_path:
         c.setFillColor(colors.white)
         c.roundRect(w - 82, h - 65, 50, 40, 4, fill=1, stroke=0)
-        c.drawImage(logo_path, w - 79, h - 62, width=44, height=34, preserveAspectRatio=True, mask='auto')
+        c.drawImage(logo_path, w - 79, h - 62, width=44, height=34, preserveAspectRatio=True, mask="auto")
 
     rx = w - 92 if logo_path else w - 34
     c.setFillColor(colors.white)
@@ -75,6 +76,7 @@ def draw_header_footer(c, w, h, f_reg, f_bold, page_num, total_pages, doc_title)
     c.setFont("Helvetica-Bold", 7.8)
     c.drawString(24, 19, f"Page {page_num} of {total_pages}")
 
+
 def cad_dim_h(c, x1, x2, y, text, col="#0f172a", above=True, fs=6.2, ext_y=None):
     c.saveState()
     if ext_y is not None:
@@ -93,6 +95,7 @@ def cad_dim_h(c, x1, x2, y, text, col="#0f172a", above=True, fs=6.2, ext_y=None)
     c.setFont("Helvetica-Bold", fs)
     c.drawCentredString((x1 + x2) / 2, y + (3.2 if above else -7.8), str(text))
     c.restoreState()
+
 
 def cad_dim_v(c, y1, y2, x, text, col="#0f172a", left=True, fs=6.2, ext_x=None):
     c.saveState()
@@ -115,15 +118,15 @@ def cad_dim_v(c, y1, y2, x, text, col="#0f172a", left=True, fs=6.2, ext_x=None):
     c.drawCentredString(0, 0, str(text))
     c.restoreState()
 
+
 def build_shop_drawing_pdf(d):
     buf = io.BytesIO()
     f_reg, f_bold = register_arabic_font()
     c = canvas.Canvas(buf, pagesize=A4)
     w, h = A4
 
-    # ==================== PAGE 1: CONSULTANT TECHNICAL SPECS ====================
+    # ==================== PAGE 1: TECHNICAL SPECIFICATIONS ====================
     draw_header_footer(c, w, h, f_reg, f_bold, 1, 3, "التقرير الهندسي والمواصفات الفنية المعتمدة")
-
     c.setFillColor(colors.HexColor("#f8fafc"))
     c.setStrokeColor(colors.HexColor("#0284c7"))
     c.setLineWidth(1.1)
@@ -138,15 +141,15 @@ def build_shop_drawing_pdf(d):
     c.setFont("Helvetica-Bold", 8.8)
     c.drawString(36, h - 120, f"Doc Ref: ET-{datetime.now().strftime('%Y%m%d')}")
 
-    kw_est = round((d['load'] * float(d['speed'].split()[0]) * 9.81) / 1600, 1)
+    kw_est = round((d["load"] * float(d["speed"].split()[0]) * 9.81) / 1600, 1)
     rows = [
         [ar("القيمة المعتمدة"), ar("البند الهندسي"), ar("القيمة المعتمدة"), ar("البند الهندسي")],
         [f"{int(d['cab_w']*10)} x {int(d['cab_d']*10)} x 2200 mm", ar("أبعاد الكابينة الصافية (W×D×H)"), f"{int(d['sw']*10)} x {int(d['sd']*10)} mm", ar("أبعاد البئر الصافية (mm)")],
         [f"{d['stops']} Stops | {d['speed']}", ar("عدد الوقفات والسرعة"), f"{d['load']} kg ({d['prs']} Persons)", ar("الحمولة والسعة")],
-        [f"{int(d['door_op']*10)} x 2050 mm", ar("مقاس فتحة الباب (W×H)"), ar(d['m_type']), ar("نظام الجر والماكينة")],
+        [f"{int(d['door_op']*10)} x 2050 mm", ar("مقاس فتحة الباب (W×H)"), ar(d["m_type"]), ar("نظام الجر والماكينة")],
         [f"Pit: {int(d['pit_cm']*10)} | OH: {int(d['oh_cm']*10)} mm", ar("عمق الحفرة والعلوي"), f"{d['car_rail']} / {d['cwt_rail']}", ar("سكك الكابينة / الثقل")],
         [f"~{kw_est} kW | 3Ph-380V-60Hz", ar("قدرة الموتور والتغذية"), "2:1 Roping | 5 x Ø8 mm", ar("نسبة التعليق وحبال الجر")],
-        [ar(d['cw']), ar("موقع ثقل الموازنة (45% Bal)"), ar(d['doors_cfg']), ar("توزيع الأبواب")],
+        [ar(d["cw"]), ar("موقع ثقل الموازنة (45% Bal)"), ar(d["doors_cfg"]), ar("توزيع الأبواب")],
         [f"R1={d['r1_kn']}kN | R2={d['r2_kn']}kN", ar("ردود أفعال الحفرة (Pit Loads)"), "EN 81-20 Bi-Directional", ar("منظم السرعة والبراشوت")],
     ]
     tbl = Table(rows, colWidths=[152, 121, 152, 121], rowHeights=27)
@@ -176,13 +179,13 @@ def build_shop_drawing_pdf(d):
         "1. يجب أن يكون البئر خالياً تماماً من أي مواسير مياه أو صرف صحي أو تمديدات غير خاصة بالمصعد.",
         "2. تنفيذ عزل مائي كامل للحفرة (Pit) مع توفير سلم صيانة قياسي وحاجز حماية (Pit Guard) بارتفاع 2500 مم.",
         "3. توفير قاطع كهربائي رئيسي 3 فاز (380V/60Hz) مع خط تأريض مستقل (Earthing < 2 Ohm).",
-        "4. الالتزام بالشاقولية التامة لجدران البئر بحد أقصى انحراف لا يتجاوز ±15 مم لكامل الارتفاع."
+        "4. الالتزام بالشاقولية التامة لجدران البئر بحد أقصى انحراف لا يتجاوز ±15 مم لكامل الارتفاع.",
     ]
     for idx, n in enumerate(notes):
         c.drawRightString(w - 36, 137 - idx * 17, ar(n))
-
     c.showPage()
-    # ==================== PAGE 2: FACTORY AUTOCAD WORKSHOP PLAN ====================
+
+    # ==================== PAGE 2: AUTOCAD WORKSHOP PLAN ====================
     lw, lh = landscape(A4)
     c.setPageSize((lw, lh))
     draw_header_footer(c, lw, lh, f_reg, f_bold, 2, 3, "المسقط الأفقي التنفيذي للبئر (AutoCAD Workshop Plan)")
@@ -209,7 +212,6 @@ def build_shop_drawing_pdf(d):
         c.drawCentredString(bx + 6.5, gy - 2, num)
         c.drawCentredString(bx + bw - 6.5, gy - 2, num)
 
-    # Factory Title Block
     c.setFillColor(colors.white)
     c.setStrokeColor(colors.HexColor("#0f172a"))
     c.setLineWidth(1.0)
@@ -261,7 +263,7 @@ def build_shop_drawing_pdf(d):
 
     logo_p = "elevation logo.jpeg" if os.path.exists("elevation logo.jpeg") else ("logo.png" if os.path.exists("logo.png") else None)
     if logo_p:
-        c.drawImage(logo_p, tb_x + (tb_w - 78) / 2, tb_y + 42, width=78, height=50, preserveAspectRatio=True, mask='auto')
+        c.drawImage(logo_p, tb_x + (tb_w - 78) / 2, tb_y + 42, width=78, height=50, preserveAspectRatio=True, mask="auto")
     c.setStrokeColor(colors.HexColor("#64748b"))
     c.line(tb_x, tb_y + 38, tb_x + tb_w, tb_y + 38)
     c.line(tb_x + tb_w / 2, tb_y + 38, tb_x + tb_w / 2, tb_y + 15)
@@ -274,7 +276,6 @@ def build_shop_drawing_pdf(d):
     c.setFont("Helvetica-Bold", 7.4)
     c.drawCentredString(tb_x + tb_w / 2, tb_y + 4.5, "ELEVATION TECH • RIYADH KSA")
 
-    # ==================== TRUE-SCALE AUTOCAD SHAFT PLAN ====================
     sc = min(195 / d["sw"], 195 / d["sd"])
     W, D = d["sw"] * sc, d["sd"] * sc
     cw_px, cd_px, dop_px = d["cab_w"] * sc, d["cab_d"] * sc, d["door_op"] * sc
@@ -286,7 +287,6 @@ def build_shop_drawing_pdf(d):
     is_rear = "خلف" in d["cw"]
     is_right = "يمين" in d["cw"]
 
-    # 1. Shaft Structure (Steel Tower vs Concrete)
     if is_steel:
         c.setFillColor(colors.HexColor("#e0f2fe"))
         c.setStrokeColor(colors.HexColor("#0284c7"))
@@ -321,10 +321,9 @@ def build_shop_drawing_pdf(d):
         c.setFillColor(colors.white)
         c.rect(ox, oy, W, D, fill=1, stroke=1)
 
-    # 2. Cabin + Sling + Plumb Centerlines
-    door_zone = 15 * sc
+    door_zone = 11.5
     if is_180:
-        cd_px = min(cd_px, D - 2 * door_zone)
+        cd_px = D - 2 * door_zone
     cx = ox + (W - cw_px) / 2 + (-8 if is_right else (8 if not is_rear else 0))
     cy = oy + door_zone
     ry = cy + cd_px / 2
@@ -349,8 +348,6 @@ def build_shop_drawing_pdf(d):
 
     cad_dim_h(c, cx + 4, cx + cw_px - 4, cy + cd_px * 0.72, f"CW {int(d['cab_w']*10)}", "#dc2626", above=True)
     cad_dim_v(c, cy + 4, cy + cd_px - 4, cx + cw_px * 0.76, f"CD {int(d['cab_d']*10)}", "#dc2626", left=False)
-
-    # 3. Car T-Rails (Left & Right) + Bracket Reach + Pit Load Reaction Points R1/R2
     rl_x, rr_x = cx - 9, cx + cw_px + 9
     c.setFillColor(colors.HexColor("#cbd5e1"))
     c.setStrokeColor(colors.HexColor("#0f172a"))
@@ -362,7 +359,6 @@ def build_shop_drawing_pdf(d):
     c.rect(rr_x + 1, ry - 6, 3, 12, fill=1, stroke=0)
     c.rect(rr_x - 6, ry - 2, 7, 4, fill=1, stroke=0)
 
-    # R1 / R2 Pit Load Markers on Rails
     c.setFillColor(colors.HexColor("#dc2626"))
     c.setFont("Helvetica-Bold", 6.2)
     c.drawString(rl_x + 6, ry - 14, "R1")
@@ -371,7 +367,7 @@ def build_shop_drawing_pdf(d):
     cad_dim_h(c, ox, rl_x, ry + 14, f"{int((rl_x-ox)/sc*10)}", "#475569", above=True, fs=5.8)
     cad_dim_h(c, rr_x, ox + W, ry + 14, f"{int((ox+W-rr_x)/sc*10)}", "#475569", above=True, fs=5.8)
     cad_dim_h(c, rl_x, rr_x, oy + D + wt + 14, f"CAR DBG {int((d['cab_w']+18)*10)}", "#1e3a8a", above=True, ext_y=ry)
-    # 4. Counterweight + T-Rails + Pit Reaction R2 + Vertical CW DBG
+
     if not is_rear:
         cwt_x = (ox + W - 24) if is_right else (ox + 14)
         cwt_h = cd_px * 0.68
@@ -401,7 +397,6 @@ def build_shop_drawing_pdf(d):
         c.setFont("Helvetica-Bold", 6.2)
         c.drawCentredString((cx1 + cx2) / 2, cwt_y - 8, "R2")
 
-    # 5. Distinct Landing Door (Outer Sill) vs Car Door (Inner + Pocket + 30mm Clearance)
     def draw_cad_door(dx, dy, dw, top=False):
         y_ld = dy if top else dy - wt
         c.setFillColor(colors.HexColor("#334155"))
@@ -412,19 +407,19 @@ def build_shop_drawing_pdf(d):
         c.setStrokeColor(colors.HexColor("#059669"))
         c.setLineWidth(1.2)
         c.rect(dx, y_ld + 3, dw, wt - 6, fill=1, stroke=1)
-        y_cd = (cy + cd_px) if top else (cy - 9)
+        y_cd = (cy + cd_px) if top else (cy - 8.5)
         c.setFillColor(colors.HexColor("#0284c7"))
         c.setStrokeColor(colors.HexColor("#0f172a"))
-        c.rect(dx - 10, y_cd, dw + 20, 8, fill=1, stroke=1)
+        c.rect(dx - 10, y_cd, dw + 20, 8.5, fill=1, stroke=1)
         c.setStrokeColor(colors.white)
         c.setLineWidth(0.9)
-        ym = y_cd + 4
+        ym = y_cd + 4.25
         if is_tele:
             c.line(dx + 6, ym, dx + dw - 6, ym)
             c.line(dx + 6, ym, dx + 11, ym + 2)
         else:
             mid_d = dx + dw / 2
-            c.line(mid_d, y_cd, mid_d, y_cd + 8)
+            c.line(mid_d, y_cd, mid_d, y_cd + 8.5)
             c.line(mid_d - 3, ym, dx + 6, ym)
             c.line(mid_d + 3, ym, dx + dw - 6, ym)
 
@@ -433,7 +428,6 @@ def build_shop_drawing_pdf(d):
     if is_180:
         draw_cad_door(sx_door, oy + D, dop_px, top=True)
 
-    # 6. Perimeter AutoCAD Dimension Chains
     jamb_l = int((d["sw"] - d["door_op"]) * 5)
     jamb_r = int(d["sw"] * 10 - d["door_op"] * 10 - jamb_l)
     cad_dim_h(c, ox, sx_door, oy - wt - 13, f"{jamb_l}", "#0f172a", above=False, ext_y=oy - wt)
@@ -447,7 +441,6 @@ def build_shop_drawing_pdf(d):
     cad_dim_v(c, cy + cd_px, oy + D, rx1, f"{int((oy+D-cy-cd_px)/sc*10)}", "#475569", left=False, fs=5.8, ext_x=ox + W)
     cad_dim_v(c, oy, oy + D, rx2, f"SHAFT DEPTH {int(d['sd']*10)} mm", "#0284c7", left=False, ext_x=ox + W)
 
-    # Plumb Template Coordinates Box in Bottom-Left of CAD Frame
     c.setFillColor(colors.HexColor("#f8fafc"))
     c.setStrokeColor(colors.HexColor("#1e3a8a"))
     c.setLineWidth(0.7)
@@ -457,13 +450,11 @@ def build_shop_drawing_pdf(d):
     c.drawString(bx + 25, by + 58, "PLUMB TEMPLATE & CLEARANCE NOTES:")
     c.setFillColor(colors.HexColor("#0f172a"))
     c.setFont("Helvetica", 5.8)
-    c.drawString(bx + 25, by + 48, f"• Landing Sill Projection: +35 mm inside shaft")
-    c.drawString(bx + 25, by + 39, f"• Running Gap (Car Sill to Landing Sill): 30 mm")
+    c.drawString(bx + 25, by + 48, "• Landing Sill Projection: +35 mm inside shaft")
+    c.drawString(bx + 25, by + 39, "• Running Gap (Car Sill to Landing Sill): 30 mm")
     c.drawString(bx + 25, by + 30, f"• Pit Reactions: R1={d['r1_kn']} kN | R2={d['r2_kn']} kN")
-
     c.showPage()
 
-    # ==================== PAGE 3: ARCHITECTURAL & MECHANICAL SECTION A-A ====================
     c.setPageSize(A4)
     draw_header_footer(c, w, h, f_reg, f_bold, 3, 3, "المقطع الرأسي الهندسي للبئر (Elevation Section A-A)")
 
@@ -477,7 +468,6 @@ def build_shop_drawing_pdf(d):
     oh_h = 84
     y_top = y_fl_top + oh_h
 
-    # Concrete Walls with Architectural Hatch OR Steel Tower Columns
     if is_steel:
         c.setFillColor(colors.HexColor("#f0f9ff"))
         c.setStrokeColor(colors.HexColor("#0284c7"))
@@ -497,21 +487,17 @@ def build_shop_drawing_pdf(d):
         c.setFillColor(colors.white)
         c.rect(sx, y_pit_bot, sw_3d, y_top - y_pit_bot, fill=1, stroke=1)
 
-    # Guide Rails
     c.setStrokeColor(colors.HexColor("#64748b"))
     c.setLineWidth(1.1)
     c.line(sx + sw_3d / 2, y_pit_bot + 1, sx + sw_3d / 2, y_top - 1)
     c.line(sx + 24, y_pit_bot + 1, sx + 24, y_top - 1)
 
-    # Pit Equipments: Pedestals, Car & CWT Buffers, CWT Guard Screen, Pit Ladder
     c.setFillColor(colors.HexColor("#fef2f2"))
     c.rect(sx + 1, y_pit_bot + 1, sw_3d - 2, pit_h, fill=1, stroke=0)
-    # Car Buffer
     c.setFillColor(colors.HexColor("#64748b"))
     c.rect(sx + sw_3d / 2 - 14, y_pit_bot + 1, 28, 10, fill=1, stroke=1)
     c.setFillColor(colors.HexColor("#f59e0b"))
     c.rect(sx + sw_3d / 2 - 7, y_pit_bot + 11, 14, 14, fill=1, stroke=1)
-    # CWT Buffer + EN 81-20 Guard Screen
     c.setFillColor(colors.HexColor("#64748b"))
     c.rect(sx + 14, y_pit_bot + 1, 20, 8, fill=1, stroke=1)
     c.setFillColor(colors.HexColor("#f59e0b"))
@@ -521,7 +507,6 @@ def build_shop_drawing_pdf(d):
     c.setDash(3, 2)
     c.rect(sx + 10, y_pit_bot + 6, 28, pit_h + 18, fill=0, stroke=1)
     c.setDash()
-    # Pit Ladder on Right Wall
     c.setStrokeColor(colors.HexColor("#0f172a"))
     c.setLineWidth(1.0)
     c.line(sx + sw_3d - 14, y_pit_bot + 2, sx + sw_3d - 14, y_fl_g + 16)
@@ -532,7 +517,6 @@ def build_shop_drawing_pdf(d):
     c.setFont("Helvetica-Bold", 6.5)
     c.drawCentredString(sx + sw_3d / 2 + 16, y_pit_bot + 30, "Buffers, CWT Guard & Ladder")
 
-    # Counterweight + 2:1 Traction Sheaves & Ropes
     cwt_sec_y = y_fl_g + 30
     c.setFillColor(colors.HexColor("#475569"))
     c.rect(sx + 16, cwt_sec_y, 16, 52, fill=1, stroke=1)
@@ -552,7 +536,6 @@ def build_shop_drawing_pdf(d):
         c.setFont("Helvetica-Bold", 7.0)
         c.drawCentredString(sx + sw_3d / 2, y_top - 16, "MRL GEARLESS MACHINE & BEDPLATE")
 
-    # 2:1 Hoist Ropes
     c.setStrokeColor(colors.HexColor("#0f172a"))
     c.setLineWidth(0.85)
     c.line(sx + 19, y_top - 22, sx + 19, cwt_sec_y + 56)
@@ -560,7 +543,6 @@ def build_shop_drawing_pdf(d):
     c.line(sx + sw_3d / 2 - 8, y_top - 22, sx + sw_3d / 2 - 8, y_fl_top + 68)
     c.line(sx + sw_3d / 2 + 8, y_top - 22, sx + sw_3d / 2 + 8, y_fl_top + 68)
 
-    # Floors + Proper Arabic Labels + F.F.L ±0.00 Datum
     floor_names = ["الدور الأرضي (G)", "الدور الأول (F1)", "الدور الثاني (F2)", "الدور الثالث (F3)", "الدور الرابع (F4)", "الدور الخامس (F5)"]
     for i in range(stops):
         fy = y_fl_g + i * fl_h
@@ -577,7 +559,6 @@ def build_shop_drawing_pdf(d):
             c.setFont("Helvetica-Bold", 6.5)
             c.setFillColor(colors.HexColor("#0284c7"))
             c.drawCentredString(sx + sw_3d + 53, fy - 15, "F.F.L ±0.00")
-
         if is_180:
             c.setFillColor(colors.HexColor("#cbd5e1"))
             c.rect(sx - 96, fy - 6, 86, 8, fill=1, stroke=1)
@@ -587,7 +568,8 @@ def build_shop_drawing_pdf(d):
             c.setFillColor(colors.HexColor("#059669"))
             c.setFont(f_bold, 7.8)
             c.drawCentredString(sx - 53, fy + 10, ar("مدخل مقابل 180°"))
-            cab_3d_w, cab_3d_h = 98, 52
+
+    cab_3d_w, cab_3d_h = 98, 52
     cab_3d_x = sx + (sw_3d - cab_3d_w) / 2
     cab_3d_y = y_fl_top + 4
     c.setStrokeColor(colors.HexColor("#334155"))
@@ -634,6 +616,3 @@ def build_shop_drawing_pdf(d):
     buf.seek(0)
     return buf
     
-
-
-
