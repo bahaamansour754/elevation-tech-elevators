@@ -210,52 +210,7 @@ def build_shop_drawing_pdf(d):
         c.drawString(tb_x + 10, yy - 4, ar(v) if any("\u0600" <= ch <= "\u06FF" for ch in v) else v)
 
     
-    c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
-    c.setFillColor(colors.white)
-    c.rect(ox, oy, W, D, fill=1, stroke=1)
-
-    is_90 = "90°" in d["doors_cfg"]
-    is_180 = "180°" in d["doors_cfg"]
-    is_rear = "خلف" in d["cw"]
-    is_right = "يمين" in d["cw"]
-
-    cx = ox + (W - cw_px) / 2 + (-8 if is_right else (8 if not is_rear else 0))
-    cy = oy + (D - cd_px) / 2 if is_180 else oy + 26
-    ry = cy + cd_px / 2
-
-    c.setFillColor(colors.HexColor("#f8fafc"))
-    c.setStrokeColor(colors.HexColor("#0f172a"))
-    c.setLineWidth(1.5)
-    c.rect(cx, cy, cw_px, cd_px, fill=1, stroke=1)
-    c.setStrokeColor(colors.HexColor("#64748b"))
-    c.setLineWidth(0.6)
-    c.rect(cx + 3, cy + 3, cw_px - 6, cd_px - 6, fill=0, stroke=1)
-
-    c.setFillCo…
-import streamlit as st
-import base64, os
-from datetime import datetime
-from pdf_engine import build_shop_drawing_pdf
-
-st.set_page_config(page_title="Elevation Tech | منصة هندسة المصاعد", page_icon="🛗", layout="wide")
-
-def img_b64(path):
-    if os.path.exists(path):
-        with open(path, "rb") as f:
-            return base64.b64encode(f.read()).decode()
-    return ""
-
-logo_data = img_b64("elevation logo.jpeg") or img_b64("logo.png")
-bg_data = img_b64("bg_elevators.jpg") or img_b64("bg_elevators.png")
-
-st.markdown("""
-<style>
-@import url('https://googleapis.com');
-html, body, [class*='css'] { font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; }
-div.stButton > button, div.stDownloadButton > button {
-    background: linear-gradient(90deg, #1e…
-[ar(f"{d['dtype']} ({d['door_op']} سم)"), ar("نوع وفتحة الباب"), ar(d['m_type']), ar("نظام الجر والماكينة")],
-# ==================== TRUE-SCALE MECHANICAL CAD SHOP DRAWING ====================
+    
     area_w, area_h = tb_x - 36, lh - 144
     sc = min(255 / d["sw"], 255 / d["sd"])
     W, D = d["sw"] * sc, d["sd"] * sc
