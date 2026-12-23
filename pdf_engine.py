@@ -222,9 +222,9 @@ def build_shop_drawing_pdf(d):
     c.setFillColor(colors.HexColor("#e2e8f0"))
     c.setStrokeColor(colors.HexColor("#0f172a"))
     c.setLineWidth(1.4)
-      c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
-        c.setFillColor(colors.white)
-        c.rect(ox, oy, W, D, fill=1, stroke=1)
+    c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
+    c.setFillColor(colors.white)
+    c.rect(ox, oy, W, D, fill=1, stroke=1)
     
         is_90 = "90°" in d["doors_cfg"]
         is_180 = "180°" in d["doors_cfg"]
