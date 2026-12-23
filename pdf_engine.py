@@ -63,7 +63,7 @@ def draw_header_footer(c, w, h, f_reg, f_bold, page_num, total_pages, doc_title)
     c.line(26, 36, w - 26, 36)
     c.setFillColor(colors.HexColor("#475569"))
     c.setFont(f_reg, 8)
-    c.drawRightString(w - 26, 22, ar("شركة Elevation Tech للمصاعد • الرياض، المملكة العربية السعودية • معتمد وفق SBC 1101"))
+    c.drawRightString(w - 26, 22, ar("شركة Elevation Tech للمصاعد • الرياض, المملكة العربية السعودية • معتمد وفق SBC 1101"))
     c.drawString(26, 22, f"Page {page_num} of {total_pages}")
 
 def draw_dim_h(c, x1, x2, y, text, f_bold, col="#0f172a", above=True):
@@ -118,7 +118,7 @@ def build_shop_drawing_pdf(d):
     # Intro Paragraph
     c.setFillColor(colors.HexColor("#1e293b"))
     c.setFont(f_reg, 10)
-    c.drawRightString(w - 28, h - 170, ar("تتشرف شركة Elevation Tech بتقديم المخطط التنفيذي وجدول المواصفات الفنية المعتمدة للمصعد،"))
+    c.drawRightString(w - 28, h - 170, ar("تتشرف شركة Elevation Tech بتقديم المخطط التنفيذي وجدول المواصفات الفنية المعتمدة للمصعد,"))
     c.drawRightString(w - 28, h - 186, ar("والمصمم هندسياً طبقاً لاشتراطات كود البناء السعودي (SBC 1101) والكود الأوروبي (EN 81-20):"))
 
     # Full Specifications Table
@@ -210,7 +210,7 @@ def build_shop_drawing_pdf(d):
         c.drawString(tb_x + 10, yy - 4, ar(v) if any("\u0600" <= ch <= "\u06FF" for ch in v) else v)
 
     
-    [6:51 م، 2026/12/23] Bahaa Mansour: c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
+    [6:51 م, 2026/12/23] Bahaa Mansour: c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
     c.setFillColor(colors.white)
     c.rect(ox, oy, W, D, fill=1, stroke=1)
 
@@ -232,7 +232,7 @@ def build_shop_drawing_pdf(d):
     c.rect(cx + 3, cy + 3, cw_px - 6, cd_px - 6, fill=0, stroke=1)
 
     c.setFillCo…
-[6:54 م، 2026/12/23] Bahaa Mansour: import streamlit as st
+[6:54 م, 2026/12/23] Bahaa Mansour: import streamlit as st
 import base64, os
 from datetime import datetime
 from pdf_engine import build_shop_drawing_pdf
@@ -254,8 +254,8 @@ st.markdown("""
 html, body, [class*='css'] { font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; }
 div.stButton > button, div.stDownloadButton > button {
     background: linear-gradient(90deg, #1e…
-[6:58 م، 2026/12/23] Bahaa Mansour: [ar(f"{d['dtype']} ({d['door_op']} سم)"), ar("نوع وفتحة الباب"), ar(d['m_type']), ar("نظام الجر والماكينة")],
-[7:15 م، 2026/12/23] Bahaa Mansour: # ==================== TRUE-SCALE MECHANICAL CAD SHOP DRAWING ====================
+[6:58 م, 2026/12/23] Bahaa Mansour: [ar(f"{d['dtype']} ({d['door_op']} سم)"), ar("نوع وفتحة الباب"), ar(d['m_type']), ar("نظام الجر والماكينة")],
+[7:15 م, 2026/12/23] Bahaa Mansour: # ==================== TRUE-SCALE MECHANICAL CAD SHOP DRAWING ====================
     area_w, area_h = tb_x - 36, lh - 144
     sc = min(255 / d["sw"], 255 / d["sd"])
     W, D = d["sw"] * sc, d["sd"] * sc
