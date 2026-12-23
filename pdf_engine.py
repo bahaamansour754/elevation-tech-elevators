@@ -222,174 +222,174 @@ def build_shop_drawing_pdf(d):
     c.setFillColor(colors.HexColor("#e2e8f0"))
     c.setStrokeColor(colors.HexColor("#0f172a"))
     c.setLineWidth(1.4)
-  c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
-    c.setFillColor(colors.white)
-    c.rect(ox, oy, W, D, fill=1, stroke=1)
-
-    is_90 = "90°" in d["doors_cfg"]
-    is_180 = "180°" in d["doors_cfg"]
-    is_rear = "خلف" in d["cw"]
-    is_right = "يمين" in d["cw"]
-
-    cx = ox + (W - cw_px) / 2 + (-8 if is_right else (8 if not is_rear else 0))
-    cy = oy + (D - cd_px) / 2 if is_180 else oy + 26
-    ry = cy + cd_px / 2
-
-    c.setFillColor(colors.HexColor("#f8fafc"))
-    c.setStrokeColor(colors.HexColor("#0f172a"))
-    c.setLineWidth(1.5)
-    c.rect(cx, cy, cw_px, cd_px, fill=1, stroke=1)
-    c.setStrokeColor(colors.HexColor("#64748b"))
-    c.setLineWidth(0.6)
-    c.rect(cx + 3, cy + 3, cw_px - 6, cd_px - 6, fill=0, stroke=1)
-
-    c.setFillColor(colors.HexColor("#dc2626"))
-    c.setFont(f_bold, 8.5)
-    c.drawCentredString(cx + cw_px / 2, cy + cd_px / 2 + 4, f"CABIN: {int(d['cab_w']*10)} x {int(d['cab_d']*10)} mm")
-    c.setFillColor(colors.HexColor("#1e3a8a"))
-    c.setFont(f_bold, 7.5)
-    c.drawCentredString(cx + cw_px / 2, cy + cd_px / 2 - 8, f"{d['load']} KG ({d['prs']} Persons)")
-
-    rl_x, rr_x = cx - 7, cx + cw_px + 7
-    c.setFillColor(colors.HexColor("#0f172a"))
-    c.rect(rl_x - 3, ry - 6, 6, 12, fill=1, stroke=0)
-    c.rect(rr_x - 3, ry - 6, 6, 12, fill=1, stroke=0)
-
-    if not is_rear:
-        cwt_x = (ox + W - 20) if is_right else (ox + 10)
-        cwt_h = cd_px * 0.68
-        c.setFillColor(colors.HexColor("#475569"))
-        c.rect(cwt_x, ry - cwt_h / 2, 10, cwt_h, fill=1, stroke=1)
-    else:
-        cwt_w = cw_px * 0.62
-        c.setFillColor(colors.HexColor("#475569"))
-        c.rect(ox + (W - cwt_w) / 2, oy + D - 20, cwt_w, 10, fill=1, stroke=1)
-
-    sx_door = ox + (W - dop_px) / 2
-    c.setFillColor(colors.white)
-    c.setStrokeColor(colors.HexColor("#059669"))
-    c.setLineWidth(1.5)
-    c.rect(sx_door, oy - wt - 1, dop_px, wt + 8, fill=1, stroke=1)
-    c.setFillColor(colors.HexColor("#059669"))
-    c.setFont(f_bold, 7.5)
-    c.drawCentredString(sx_door + dop_px / 2, oy - wt - 11, f"ENTRY 1 ({int(d['door_op']*10)} mm)")
-
-    if is_180:
+      c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
         c.setFillColor(colors.white)
-        c.rect(sx_door, oy + D - 7, dop_px, wt + 8, fill=1, stroke=1)
-        c.setFillColor(colors.HexColor("#059669"))
-        c.drawCentredString(sx_door + dop_px / 2, oy + D + wt + 5, f"ENTRY 2 - 180° ({int(d['door_op']*10)} mm)")
-    elif is_90:
-        sy_door = cy + (cd_px - dop_px) / 2
-        c.setFillColor(colors.white)
-        c.rect(ox - wt - 1, sy_door, wt + 8, dop_px, fill=1, stroke=1)
-
-    draw_dim_h(c, rl_x, rr_x, oy + D + wt + 18, f"CAR DBG = {int((d['cab_w']+14)*10)} mm", f_bold, "#1e3a8a", above=True)
-    draw_dim_h(c, ox, ox + W, oy - wt - 26, f"SHAFT WIDTH = {int(d['sw']*10)} mm", f_bold, "#0284c7", above=False)
-    draw_dim_v(c, oy, oy + D, ox + W + wt + 18, f"SHAFT DEPTH = {int(d['sd']*10)} mm", f_bold, "#0284c7", left=False)
-
-    c.showPage()
-
-    # ==================== PAGE 3: ELEVATION SECTION & SIGNATURES ====================
-    c.setPageSize(A4)
-    draw_header_footer(c, w, h, f_reg, f_bold, 3, 3, "المقطع الرأسي للبئر واعتماد التقرير (Elevation Section A-A)")
-
-    stops = d["stops"]
-    sx, sw_3d = 185, 190
-    y_pit_bot = 235
-    pit_h = 52
-    y_fl_g = y_pit_bot + pit_h
-    fl_h = min(82, int(330 / max(1, stops - 1)))
-    y_fl_top = y_fl_g + (stops - 1) * fl_h
-    oh_h = 75
-    y_top = y_fl_top + oh_h
-
-    c.setFillColor(colors.HexColor("#f1f5f9"))
-    c.setStrokeColor(colors.HexColor("#334155"))
-    c.setLineWidth(1.8)
-    c.rect(sx, y_pit_bot, sw_3d, y_top - y_pit_bot, fill=1, stroke=1)
-
-    c.setFillColor(colors.HexColor("#fef2f2"))
-    c.rect(sx + 1, y_pit_bot + 1, sw_3d - 2, pit_h, fill=1, stroke=0)
-    c.setFillColor(colors.HexColor("#f59e0b"))
-    c.rect(sx + sw_3d / 2 - 12, y_pit_bot + 2, 24, 18, fill=1, stroke=1)
-    c.setFillColor(colors.HexColor("#991b1b"))
-    c.setFont(f_bold, 8)
-    c.drawCentredString(sx + sw_3d / 2, y_pit_bot + 26, "Buffers (Pit)")
-
-    if "MR (" in d["m_type"]:
-        c.setFillColor(colors.HexColor("#e2e8f0"))
-        c.rect(sx - 20, y_top, sw_3d + 40, 46, fill=1, stroke=1)
-        c.setFillColor(colors.HexColor("#0f172a"))
-        c.setFont(f_bold, 9)
-        c.drawCentredString(sx + sw_3d / 2, y_top + 20, "Machine Room (MR)")
-    else:
-        c.setFillColor(colors.HexColor("#0f172a"))
-        c.roundRect(sx + sw_3d - 42, y_top - 34, 30, 26, 4, fill=1, stroke=0)
-        c.setFillColor(colors.HexColor("#0284c7"))
-        c.setFont(f_bold, 8)
-        c.drawRightString(sx + sw_3d - 46, y_top - 24, "GMR Machine")
-
-    for i in range(stops):
-        fy = y_fl_g + i * fl_h
-        lbl = "G" if i == 0 else f"F{i}"
-        c.setFillColor(colors.HexColor("#cbd5e1"))
-        c.setStrokeColor(colors.HexColor("#475569"))
-        c.rect(sx + sw_3d, fy - 6, 85, 8, fill=1, stroke=1)
-        c.setFillColor(colors.HexColor("#bae6fd"))
-        c.rect(sx + sw_3d - 6, fy + 2, 8, 46, fill=1, stroke=1)
-        c.setFillColor(colors.HexColor("#0f172a"))
+        c.rect(ox, oy, W, D, fill=1, stroke=1)
+    
+        is_90 = "90°" in d["doors_cfg"]
+        is_180 = "180°" in d["doors_cfg"]
+        is_rear = "خلف" in d["cw"]
+        is_right = "يمين" in d["cw"]
+    
+        cx = ox + (W - cw_px) / 2 + (-8 if is_right else (8 if not is_rear else 0))
+        cy = oy + (D - cd_px) / 2 if is_180 else oy + 26
+        ry = cy + cd_px / 2
+    
+        c.setFillColor(colors.HexColor("#f8fafc"))
+        c.setStrokeColor(colors.HexColor("#0f172a"))
+        c.setLineWidth(1.5)
+        c.rect(cx, cy, cw_px, cd_px, fill=1, stroke=1)
+        c.setStrokeColor(colors.HexColor("#64748b"))
+        c.setLineWidth(0.6)
+        c.rect(cx + 3, cy + 3, cw_px - 6, cd_px - 6, fill=0, stroke=1)
+    
+        c.setFillColor(colors.HexColor("#dc2626"))
         c.setFont(f_bold, 8.5)
-        c.drawCentredString(sx + sw_3d + 44, fy + 12, ar(f"الدور {lbl}"))
-
+        c.drawCentredString(cx + cw_px / 2, cy + cd_px / 2 + 4, f"CABIN: {int(d['cab_w']*10)} x {int(d['cab_d']*10)} mm")
+        c.setFillColor(colors.HexColor("#1e3a8a"))
+        c.setFont(f_bold, 7.5)
+        c.drawCentredString(cx + cw_px / 2, cy + cd_px / 2 - 8, f"{d['load']} KG ({d['prs']} Persons)")
+    
+        rl_x, rr_x = cx - 7, cx + cw_px + 7
+        c.setFillColor(colors.HexColor("#0f172a"))
+        c.rect(rl_x - 3, ry - 6, 6, 12, fill=1, stroke=0)
+        c.rect(rr_x - 3, ry - 6, 6, 12, fill=1, stroke=0)
+    
+        if not is_rear:
+            cwt_x = (ox + W - 20) if is_right else (ox + 10)
+            cwt_h = cd_px * 0.68
+            c.setFillColor(colors.HexColor("#475569"))
+            c.rect(cwt_x, ry - cwt_h / 2, 10, cwt_h, fill=1, stroke=1)
+        else:
+            cwt_w = cw_px * 0.62
+            c.setFillColor(colors.HexColor("#475569"))
+            c.rect(ox + (W - cwt_w) / 2, oy + D - 20, cwt_w, 10, fill=1, stroke=1)
+    
+        sx_door = ox + (W - dop_px) / 2
+        c.setFillColor(colors.white)
+        c.setStrokeColor(colors.HexColor("#059669"))
+        c.setLineWidth(1.5)
+        c.rect(sx_door, oy - wt - 1, dop_px, wt + 8, fill=1, stroke=1)
+        c.setFillColor(colors.HexColor("#059669"))
+        c.setFont(f_bold, 7.5)
+        c.drawCentredString(sx_door + dop_px / 2, oy - wt - 11, f"ENTRY 1 ({int(d['door_op']*10)} mm)")
+    
         if is_180:
-            c.setFillColor(colors.HexColor("#cbd5e1"))
-            c.rect(sx - 85, fy - 6, 85, 8, fill=1, stroke=1)
-            c.setFillColor(colors.HexColor("#bbf7d0"))
-            c.setStrokeColor(colors.HexColor("#059669"))
-            c.rect(sx - 2, fy + 2, 8, 46, fill=1, stroke=1)
+            c.setFillColor(colors.white)
+            c.rect(sx_door, oy + D - 7, dop_px, wt + 8, fill=1, stroke=1)
             c.setFillColor(colors.HexColor("#059669"))
+            c.drawCentredString(sx_door + dop_px / 2, oy + D + wt + 5, f"ENTRY 2 - 180° ({int(d['door_op']*10)} mm)")
+        elif is_90:
+            sy_door = cy + (cd_px - dop_px) / 2
+            c.setFillColor(colors.white)
+            c.rect(ox - wt - 1, sy_door, wt + 8, dop_px, fill=1, stroke=1)
+    
+        draw_dim_h(c, rl_x, rr_x, oy + D + wt + 18, f"CAR DBG = {int((d['cab_w']+14)*10)} mm", f_bold, "#1e3a8a", above=True)
+        draw_dim_h(c, ox, ox + W, oy - wt - 26, f"SHAFT WIDTH = {int(d['sw']*10)} mm", f_bold, "#0284c7", above=False)
+        draw_dim_v(c, oy, oy + D, ox + W + wt + 18, f"SHAFT DEPTH = {int(d['sd']*10)} mm", f_bold, "#0284c7", left=False)
+    
+        c.showPage()
+    
+        # ==================== PAGE 3: ELEVATION SECTION & SIGNATURES ====================
+        c.setPageSize(A4)
+        draw_header_footer(c, w, h, f_reg, f_bold, 3, 3, "المقطع الرأسي للبئر واعتماد التقرير (Elevation Section A-A)")
+    
+        stops = d["stops"]
+        sx, sw_3d = 185, 190
+        y_pit_bot = 235
+        pit_h = 52
+        y_fl_g = y_pit_bot + pit_h
+        fl_h = min(82, int(330 / max(1, stops - 1)))
+        y_fl_top = y_fl_g + (stops - 1) * fl_h
+        oh_h = 75
+        y_top = y_fl_top + oh_h
+    
+        c.setFillColor(colors.HexColor("#f1f5f9"))
+        c.setStrokeColor(colors.HexColor("#334155"))
+        c.setLineWidth(1.8)
+        c.rect(sx, y_pit_bot, sw_3d, y_top - y_pit_bot, fill=1, stroke=1)
+    
+        c.setFillColor(colors.HexColor("#fef2f2"))
+        c.rect(sx + 1, y_pit_bot + 1, sw_3d - 2, pit_h, fill=1, stroke=0)
+        c.setFillColor(colors.HexColor("#f59e0b"))
+        c.rect(sx + sw_3d / 2 - 12, y_pit_bot + 2, 24, 18, fill=1, stroke=1)
+        c.setFillColor(colors.HexColor("#991b1b"))
+        c.setFont(f_bold, 8)
+        c.drawCentredString(sx + sw_3d / 2, y_pit_bot + 26, "Buffers (Pit)")
+    
+        if "MR (" in d["m_type"]:
+            c.setFillColor(colors.HexColor("#e2e8f0"))
+            c.rect(sx - 20, y_top, sw_3d + 40, 46, fill=1, stroke=1)
+            c.setFillColor(colors.HexColor("#0f172a"))
+            c.setFont(f_bold, 9)
+            c.drawCentredString(sx + sw_3d / 2, y_top + 20, "Machine Room (MR)")
+        else:
+            c.setFillColor(colors.HexColor("#0f172a"))
+            c.roundRect(sx + sw_3d - 42, y_top - 34, 30, 26, 4, fill=1, stroke=0)
+            c.setFillColor(colors.HexColor("#0284c7"))
             c.setFont(f_bold, 8)
-            c.drawCentredString(sx - 44, fy + 12, ar(f"باب مقابل {lbl}"))
-
-    cab_3d_w, cab_3d_h = 96, 56
-    cab_3d_x = sx + (sw_3d - cab_3d_w) / 2
-    cab_3d_y = y_fl_top + 4
-    c.setFillColor(colors.HexColor("#1e3a8a"))
-    c.setStrokeColor(colors.HexColor("#0f172a"))
-    c.roundRect(cab_3d_x, cab_3d_y, cab_3d_w, cab_3d_h, 4, fill=1, stroke=1)
-    c.setFillColor(colors.white)
-    c.setFont(f_bold, 9)
-    c.drawCentredString(cab_3d_x + cab_3d_w / 2, cab_3d_y + 32, f"{d['load']} KG")
-    c.setFont(f_reg, 8)
-    c.drawCentredString(cab_3d_x + cab_3d_w / 2, cab_3d_y + 18, f"{d['cab_w']}x{d['cab_d']} cm")
-
-    dim_x = sx - 102 if is_180 else sx - 24
-    draw_dim_v(c, y_pit_bot, y_fl_g, dim_x, f"Pit = {d['pit_cm']} cm", f_bold, "#dc2626", left=True)
-    draw_dim_v(c, y_fl_g, y_fl_top, dim_x, f"Travel ({stops} Stops)", f_bold, "#0f172a", left=True)
-    draw_dim_v(c, y_fl_top, y_top, dim_x, f"OH = {d['oh_cm']} cm", f_bold, "#0284c7", left=True)
-    draw_dim_h(c, sx, sx + sw_3d, y_pit_bot - 18, f"Shaft Width = {d['sw']} cm", f_bold, "#0f172a", above=False)
-
-    sig_rows = [
-        [ar("اعتماد العميل / الاستشاري"), ar("إعداد واعتماد مهندس التصميم")],
-        [ar(f"الاسم: {d['client']}"), ar("المهندس: م. بهاء منصور — Elevation Tech")],
-        [ar("التوقيع والختم: _______"), ar("التوقيع والختم: _________")],
-    ]
-    sig_tbl = Table(sig_rows, colWidths=[269, 269], rowHeights=[26, 26, 36])
-    sig_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e3a8a")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), f_bold),
-        ("FONTNAME", (0, 1), (-1, -1), f_reg),
-        ("FONTSIZE", (0, 0), (-1, -1), 9.5),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("GRID", (0, 0), (-1, -1), 0.8, colors.HexColor("#94a3b8")),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f8fafc")),
-    ]))
-    sig_tbl.wrapOn(c, w, h)
-    sig_tbl.drawOn(c, 28, 62)
-
-    c.save()
-    buf.seek(0)
-    return buf
+            c.drawRightString(sx + sw_3d - 46, y_top - 24, "GMR Machine")
+    
+        for i in range(stops):
+            fy = y_fl_g + i * fl_h
+            lbl = "G" if i == 0 else f"F{i}"
+            c.setFillColor(colors.HexColor("#cbd5e1"))
+            c.setStrokeColor(colors.HexColor("#475569"))
+            c.rect(sx + sw_3d, fy - 6, 85, 8, fill=1, stroke=1)
+            c.setFillColor(colors.HexColor("#bae6fd"))
+            c.rect(sx + sw_3d - 6, fy + 2, 8, 46, fill=1, stroke=1)
+            c.setFillColor(colors.HexColor("#0f172a"))
+            c.setFont(f_bold, 8.5)
+            c.drawCentredString(sx + sw_3d + 44, fy + 12, ar(f"الدور {lbl}"))
+    
+            if is_180:
+                c.setFillColor(colors.HexColor("#cbd5e1"))
+                c.rect(sx - 85, fy - 6, 85, 8, fill=1, stroke=1)
+                c.setFillColor(colors.HexColor("#bbf7d0"))
+                c.setStrokeColor(colors.HexColor("#059669"))
+                c.rect(sx - 2, fy + 2, 8, 46, fill=1, stroke=1)
+                c.setFillColor(colors.HexColor("#059669"))
+                c.setFont(f_bold, 8)
+                c.drawCentredString(sx - 44, fy + 12, ar(f"باب مقابل {lbl}"))
+    
+        cab_3d_w, cab_3d_h = 96, 56
+        cab_3d_x = sx + (sw_3d - cab_3d_w) / 2
+        cab_3d_y = y_fl_top + 4
+        c.setFillColor(colors.HexColor("#1e3a8a"))
+        c.setStrokeColor(colors.HexColor("#0f172a"))
+        c.roundRect(cab_3d_x, cab_3d_y, cab_3d_w, cab_3d_h, 4, fill=1, stroke=1)
+        c.setFillColor(colors.white)
+        c.setFont(f_bold, 9)
+        c.drawCentredString(cab_3d_x + cab_3d_w / 2, cab_3d_y + 32, f"{d['load']} KG")
+        c.setFont(f_reg, 8)
+        c.drawCentredString(cab_3d_x + cab_3d_w / 2, cab_3d_y + 18, f"{d['cab_w']}x{d['cab_d']} cm")
+    
+        dim_x = sx - 102 if is_180 else sx - 24
+        draw_dim_v(c, y_pit_bot, y_fl_g, dim_x, f"Pit = {d['pit_cm']} cm", f_bold, "#dc2626", left=True)
+        draw_dim_v(c, y_fl_g, y_fl_top, dim_x, f"Travel ({stops} Stops)", f_bold, "#0f172a", left=True)
+        draw_dim_v(c, y_fl_top, y_top, dim_x, f"OH = {d['oh_cm']} cm", f_bold, "#0284c7", left=True)
+        draw_dim_h(c, sx, sx + sw_3d, y_pit_bot - 18, f"Shaft Width = {d['sw']} cm", f_bold, "#0f172a", above=False)
+    
+        sig_rows = [
+            [ar("اعتماد العميل / الاستشاري"), ar("إعداد واعتماد مهندس التصميم")],
+            [ar(f"الاسم: {d['client']}"), ar("المهندس: م. بهاء منصور — Elevation Tech")],
+            [ar("التوقيع والختم: _______"), ar("التوقيع والختم: _________")],
+        ]
+        sig_tbl = Table(sig_rows, colWidths=[269, 269], rowHeights=[26, 26, 36])
+        sig_tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e3a8a")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), f_bold),
+            ("FONTNAME", (0, 1), (-1, -1), f_reg),
+            ("FONTSIZE", (0, 0), (-1, -1), 9.5),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("GRID", (0, 0), (-1, -1), 0.8, colors.HexColor("#94a3b8")),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f8fafc")),
+        ]))
+        sig_tbl.wrapOn(c, w, h)
+        sig_tbl.drawOn(c, 28, 62)
+    
+        c.save()
+        buf.seek(0)
+        return buf
