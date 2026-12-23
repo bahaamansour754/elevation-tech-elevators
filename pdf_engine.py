@@ -25,7 +25,7 @@ def register_arabic_font():
 
 def draw_header_footer(c, w, h, f_reg, f_bold, page_num, total_pages, doc_title):
     # Top Navy Banner
-    c.setFillColor(colors.HexColor("#0f172a"))
+    c.setFillColor(colors.HexColor("#f8fafc"))
     c.rect(0, h - 68, w, 68, fill=1, stroke=0)
     c.setFillColor(colors.HexColor("#0284c7"))
     c.rect(0, h - 71, w, 3, fill=1, stroke=0)
