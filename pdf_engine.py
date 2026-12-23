@@ -210,7 +210,7 @@ def build_shop_drawing_pdf(d):
         c.drawString(tb_x + 10, yy - 4, ar(v) if any("\u0600" <= ch <= "\u06FF" for ch in v) else v)
 
     
-    [6:51 م, 2026/12/23] Bahaa Mansour: c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
+    c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
     c.setFillColor(colors.white)
     c.rect(ox, oy, W, D, fill=1, stroke=1)
 
@@ -232,7 +232,7 @@ def build_shop_drawing_pdf(d):
     c.rect(cx + 3, cy + 3, cw_px - 6, cd_px - 6, fill=0, stroke=1)
 
     c.setFillCo…
-[6:54 م, 2026/12/23] Bahaa Mansour: import streamlit as st
+import streamlit as st
 import base64, os
 from datetime import datetime
 from pdf_engine import build_shop_drawing_pdf
@@ -254,8 +254,8 @@ st.markdown("""
 html, body, [class*='css'] { font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; }
 div.stButton > button, div.stDownloadButton > button {
     background: linear-gradient(90deg, #1e…
-[6:58 م, 2026/12/23] Bahaa Mansour: [ar(f"{d['dtype']} ({d['door_op']} سم)"), ar("نوع وفتحة الباب"), ar(d['m_type']), ar("نظام الجر والماكينة")],
-[7:15 م, 2026/12/23] Bahaa Mansour: # ==================== TRUE-SCALE MECHANICAL CAD SHOP DRAWING ====================
+[ar(f"{d['dtype']} ({d['door_op']} سم)"), ar("نوع وفتحة الباب"), ar(d['m_type']), ar("نظام الجر والماكينة")],
+# ==================== TRUE-SCALE MECHANICAL CAD SHOP DRAWING ====================
     area_w, area_h = tb_x - 36, lh - 144
     sc = min(255 / d["sw"], 255 / d["sd"])
     W, D = d["sw"] * sc, d["sd"] * sc
