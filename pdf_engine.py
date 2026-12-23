@@ -409,250 +409,250 @@ def build_shop_drawing_pdf(d):
     c.setFont("Helvetica-Bold", 6.8)
     c.drawCentredString(tb_x + tb_w / 2, tb_y + 4.2, "ELEVATION TECH • RIYADH KSA")
 
-sc = min((cad_w - 140.0) / max(1, shaft_w_mm), (bh - 135.0) / max(1, shaft_d_mm))
-    W, D = shaft_w_mm * sc, shaft_d_mm * sc
-    ox = cad_x0 + (cad_w - W) / 2.0 + 4.0
-    oy = by + 13 + ((bh - 26) - D) / 2.0 + 2.0
-    wt = 10 if is_steel else 13
-
-    if is_steel:
-        c.setFillColor(colors.HexColor("#e0f2fe"))
+    sc = min((cad_w - 140.0) / max(1, shaft_w_mm), (bh - 135.0) / max(1, shaft_d_mm))
+        W, D = shaft_w_mm * sc, shaft_d_mm * sc
+        ox = cad_x0 + (cad_w - W) / 2.0 + 4.0
+        oy = by + 13 + ((bh - 26) - D) / 2.0 + 2.0
+        wt = 10 if is_steel else 13
+    
+        if is_steel:
+            c.setFillColor(colors.HexColor("#e0f2fe"))
+            c.setStrokeColor(colors.HexColor("#0284c7"))
+            c.setLineWidth(1.0)
+            c.rect(ox - 5, oy - 5, W + 10, D + 10, fill=1, stroke=1)
+            c.setFillColor(colors.white)
+            c.rect(ox, oy, W, D, fill=1, stroke=1)
+            c.setFillColor(colors.HexColor("#1e3a8a"))
+            c.setStrokeColor(colors.HexColor("#0f172a"))
+            for sx_c in [ox - 10, ox + W]:
+                for sy_c in [oy - 10, oy + D]:
+                    c.rect(sx_c, sy_c, 10, 10, fill=1, stroke=1)
+                    c.line(sx_c, sy_c, sx_c + 10, sy_c + 10)
+        else:
+            c.setFillColor(colors.HexColor("#f1f5f9"))
+            c.setStrokeColor(colors.HexColor("#0f172a"))
+            c.setLineWidth(1.2)
+            c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
+            c.setFillColor(colors.white)
+            c.rect(ox, oy, W, D, fill=1, stroke=1)
+    
+        cx = ox + car_left_mm * sc
+        cy = oy + front_gap_mm * sc
+        cw_px = cab_w_mm * sc
+        cd_px = cab_d_mm * sc
+        dop_px = door_op_mm * sc
+        car_cl_x = ox + car_center_x_mm * sc
+        ry = cy + cd_px / 2.0
+    
+        c.setFillColor(colors.HexColor("#e2e8f0"))
+        c.setStrokeColor(colors.HexColor("#334155"))
+        c.rect(cx - 4, ry - 4.5, cw_px + 8, 9, fill=1, stroke=1)
+        c.setFillColor(colors.white)
+        c.setStrokeColor(colors.HexColor("#0f172a"))
+        c.setLineWidth(1.4)
+        c.rect(cx, cy, cw_px, cd_px, fill=1, stroke=1)
+        c.setLineWidth(0.5)
+        c.rect(cx + 3.5, cy + 3.5, cw_px - 7, cd_px - 7, fill=0, stroke=1)
+    
+        c.saveState()
         c.setStrokeColor(colors.HexColor("#0284c7"))
-        c.setLineWidth(1.0)
-        c.rect(ox - 5, oy - 5, W + 10, D + 10, fill=1, stroke=1)
-        c.setFillColor(colors.white)
-        c.rect(ox, oy, W, D, fill=1, stroke=1)
-        c.setFillColor(colors.HexColor("#1e3a8a"))
-        c.setStrokeColor(colors.HexColor("#0f172a"))
-        for sx_c in [ox - 10, ox + W]:
-            for sy_c in [oy - 10, oy + D]:
-                c.rect(sx_c, sy_c, 10, 10, fill=1, stroke=1)
-                c.line(sx_c, sy_c, sx_c + 10, sy_c + 10)
-    else:
-        c.setFillColor(colors.HexColor("#f1f5f9"))
-        c.setStrokeColor(colors.HexColor("#0f172a"))
-        c.setLineWidth(1.2)
-        c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
-        c.setFillColor(colors.white)
-        c.rect(ox, oy, W, D, fill=1, stroke=1)
-
-    cx = ox + car_left_mm * sc
-    cy = oy + front_gap_mm * sc
-    cw_px = cab_w_mm * sc
-    cd_px = cab_d_mm * sc
-    dop_px = door_op_mm * sc
-    car_cl_x = ox + car_center_x_mm * sc
-    ry = cy + cd_px / 2.0
-
-    c.setFillColor(colors.HexColor("#e2e8f0"))
-    c.setStrokeColor(colors.HexColor("#334155"))
-    c.rect(cx - 4, ry - 4.5, cw_px + 8, 9, fill=1, stroke=1)
-    c.setFillColor(colors.white)
-    c.setStrokeColor(colors.HexColor("#0f172a"))
-    c.setLineWidth(1.4)
-    c.rect(cx, cy, cw_px, cd_px, fill=1, stroke=1)
-    c.setLineWidth(0.5)
-    c.rect(cx + 3.5, cy + 3.5, cw_px - 7, cd_px - 7, fill=0, stroke=1)
-
-    c.saveState()
-    c.setStrokeColor(colors.HexColor("#0284c7"))
-    c.setLineWidth(0.5)
-    c.setDash(6, 3)
-    c.line(car_cl_x, oy - wt - 5, car_cl_x, oy + D + wt + 5)
-    c.line(ox - wt - 5, ry, ox + W + wt + 5, ry)
-    c.restoreState()
-
-    cad_dim_h(c, cx + 3.5, cx + cw_px - 3.5, cy + cd_px * 0.72, f"CW {cab_w_mm}", "#dc2626", above=True, fs=5.4)
-    cad_dim_v(c, cy + 3.5, cy + cd_px - 3.5, cx + cw_px * 0.76, f"CD {cab_d_mm}", "#dc2626", left=False, fs=5.4)
-
-    rl_x = ox + rail_l_mm * sc
-    rr_x = ox + rail_r_mm * sc
-    c.setFillColor(colors.HexColor("#cbd5e1"))
-    c.setStrokeColor(colors.HexColor("#0f172a"))
-    c.rect(ox, ry - 4, max(3, rl_x - ox - 3), 8, fill=1, stroke=1)
-    c.rect(rr_x + 3, ry - 4, max(3, (ox + W) - (rr_x + 3)), 8, fill=1, stroke=1)
-    c.setFillColor(colors.HexColor("#0f172a"))
-    c.rect(rl_x - 2.5, ry - 4.5, 2.5, 9, fill=1, stroke=0)
-    c.rect(rl_x, ry - 1.5, 5.5, 3, fill=1, stroke=0)
-    c.rect(rr_x, ry - 4.5, 2.5, 9, fill=1, stroke=0)
-    c.rect(rr_x - 5.5, ry - 1.5, 5.5, 3, fill=1, stroke=0)
-
-    if not is_rear:
-        cwt_x = (ox + W - 14) if is_right else (ox + 5)
-        cwt_h = cwt_dbg_mm * sc
-        cy1, cy2 = ry - cwt_h / 2.0, ry + cwt_h / 2.0
-        c.setFillColor(colors.HexColor("#94a3b8"))
-        c.setStrokeColor(colors.HexColor("#0f172a"))
-        c.rect(cwt_x, cy1, 8, cwt_h, fill=1, stroke=1)
-        wx = (ox + W) if is_right else ox
-        for ty in [cy1 - 4, cy2 + 4]:
-            c.setFillColor(colors.HexColor("#cbd5e1"))
-            c.rect(min(wx, cwt_x), ty - 2.5, abs(cwt_x - wx) + 8, 5, fill=1, stroke=1)
-            c.setFillColor(colors.HexColor("#0f172a"))
-            c.rect(cwt_x + 1.5, ty - 1.5, 5, 3, fill=1, stroke=0)
-        lx1, lx2 = ox - wt - 10, ox - wt - 22
-        cad_dim_v(c, cy2 + 4, oy + D, lx1, f"{cwt_top_mm}", "#0f172a", left=True, fs=5.2, ext_x=ox)
-        cad_dim_v(c, cy1 - 4, cy2 + 4, lx1, f"CW DBG {cwt_dbg_mm}", "#1e3a8a", left=True, fs=5.2, ext_x=cwt_x)
-        cad_dim_v(c, oy, cy1 - 4, lx1, f"{cwt_bot_mm}", "#0f172a", left=True, fs=5.2, ext_x=ox)
-        cad_dim_v(c, oy, oy + D, lx2, f"GAP {max(50, car_cwt_gap_mm)} mm", "#dc2626", left=True, fs=5.2)
-    else:
-        cwt_w = cw_px * 0.62
-        c.setFillColor(colors.HexColor("#94a3b8"))
-        c.rect(car_cl_x - cwt_w / 2.0, oy + D - 16, cwt_w, 8, fill=1, stroke=1)
-
-    def draw_door_unit(cl_x, dy, dw, top=False):
-        dx = cl_x - dw / 2.0
-        y_ld = dy if top else dy - wt
-        c.setFillColor(colors.HexColor("#334155"))
-        c.setStrokeColor(colors.HexColor("#0f172a"))
-        c.rect(dx - 4.5, y_ld, 4.5, wt, fill=1, stroke=1)
-        c.rect(dx + dw, y_ld, 4.5, wt, fill=1, stroke=1)
-        c.setFillColor(colors.HexColor("#fef3c7" if is_semi else "#dcfce7"))
-        c.setStrokeColor(colors.HexColor("#d97706" if is_semi else "#059669"))
-        c.rect(dx, y_ld + 2.5, dw, wt - 5, fill=1, stroke=1)
-        y_cd = (cy + cd_px) if top else (cy - 7.0)
-        p_l = (dw * 0.12) if is_tele else (dw * 0.32)
-        p_r = (dw * 0.54) if is_tele else (dw * 0.32)
-        c.setFillColor(colors.HexColor("#0284c7"))
-        c.setStrokeColor(colors.HexColor("#0f172a"))
-        c.rect(dx - p_l, y_cd, dw + p_l + p_r, 7.0, fill=1, stroke=1)
-
-    draw_door_unit(car_cl_x, oy, dop_px, top=False)
-    if is_180:
-        draw_door_unit(car_cl_x, oy + D, dop_px, top=True)
-
-    sx_door = car_cl_x - dop_px / 2.0
-    ro_px = (door_op_mm + 160) * sc
-    cad_dim_h(c, ox, rl_x, oy + D + wt + 10, f"BKT {bkt_l_mm}", "#1e3a8a", above=True, fs=5.2, ext_y=oy + D)
-    cad_dim_h(c, rl_x, rr_x, oy + D + wt + 10, f"CAR DBG {car_dbg_mm}", "#1e3a8a", above=True, fs=5.2, ext_y=oy + D)
-    cad_dim_h(c, rr_x, ox + W, oy + D + wt + 10, f"BKT {bkt_r_mm}", "#1e3a8a", above=True, fs=5.2, ext_y=oy + D)
-    cad_dim_h(c, cx - 3, cx + cw_px + 3, oy + D + wt + 22, f"CAR OUTER {cab_w_mm + 70} mm", "#475569", above=True, fs=5.2, ext_y=cy + cd_px)
-    cad_dim_h(c, ox, car_cl_x, oy + D + wt + 34, f"CAR CL {int(round(car_center_x_mm))} mm", "#0284c7", above=True, fs=5.2, ext_y=oy + D)
-
-    cad_dim_h(c, ox, sx_door, oy - wt - 10, f"{jamb_l_mm}", "#0f172a", above=False, fs=5.2, ext_y=oy - wt)
-    cad_dim_h(c, sx_door, sx_door + dop_px, oy - wt - 10, f"OP {door_op_mm}", "#059669", above=False, fs=5.2)
-    cad_dim_h(c, sx_door + dop_px, ox + W, oy - wt - 10, f"{jamb_r_mm}", "#0f172a", above=False, fs=5.2, ext_y=oy - wt)
-    cad_dim_h(c, car_cl_x - ro_px / 2.0, car_cl_x + ro_px / 2.0, oy - wt - 22, f"ROUGH OP {door_op_mm + 160} mm", "#dc2626", above=False, fs=5.2)
-    cad_dim_h(c, ox, ox + W, oy - wt - 34, f"SHAFT WIDTH {shaft_w_mm} mm", "#0284c7", above=False, fs=5.4, ext_y=oy - wt)
-
-    rx1, rx2 = ox + W + wt + 10, ox + W + wt + 22
-    cad_dim_v(c, oy, cy, rx1, f"{front_gap_mm}", "#475569", left=False, fs=5.2, ext_x=ox + W)
-    cad_dim_v(c, cy, cy + cd_px, rx1, f"OUTER D {cab_d_mm + 70}", "#0f172a", left=False, fs=5.2, ext_x=cx + cw_px)
-    cad_dim_v(c, cy + cd_px, oy + D, rx1, f"{rear_gap_mm}", "#475569", left=False, fs=5.2, ext_x=ox + W)
-    cad_dim_v(c, oy, oy + D, rx2, f"SHAFT DEPTH {shaft_d_mm} mm", "#0284c7", left=False, fs=5.4, ext_x=ox + W)
-    c.showPage()
-
-    c.setPageSize(A4)
-    draw_header_footer(c, w, h, f_reg, f_bold, 3, 3, "المقطع الرأسي وجدول تقطيع السكك والكونسولات", f"{doc_ref}-03")
-    sx, sw_3d = 165, 180
-    y_pit_bot, pit_h = 265, 50
-    y_fl_g = y_pit_bot + pit_h
-    fl_h = min(70, int(290 / max(1, stops - 1)))
-    y_fl_top = y_fl_g + (stops - 1) * fl_h
-    y_top = y_fl_top + 78
-
-    c.setFillColor(colors.HexColor("#f0f9ff" if is_steel else "#e2e8f0"))
-    c.setStrokeColor(colors.HexColor("#0284c7" if is_steel else "#0f172a"))
-    c.rect(sx - 10, y_pit_bot - 10, sw_3d + 20, y_top - y_pit_bot + 20, fill=1, stroke=1)
-    c.setFillColor(colors.white)
-    c.rect(sx, y_pit_bot, sw_3d, y_top - y_pit_bot, fill=1, stroke=1)
-    c.setStrokeColor(colors.HexColor("#64748b"))
-    c.line(sx + sw_3d / 2, y_pit_bot + 1, sx + sw_3d / 2, y_top - 1)
-    c.line(sx + 22, y_pit_bot + 1, sx + 22, y_top - 1)
-    c.setFillColor(colors.HexColor("#fef2f2"))
-    c.rect(sx + 1, y_pit_bot + 1, sw_3d - 2, pit_h, fill=1, stroke=0)
-    c.setFillColor(colors.HexColor("#f59e0b"))
-    c.rect(sx + sw_3d / 2 - 7, y_pit_bot + 6, 14, 16, fill=1, stroke=1)
-    c.setFillColor(colors.HexColor("#0f172a"))
-    c.roundRect(sx + 10, y_top - 20, sw_3d - 20, 15, 3, fill=1, stroke=0)
-    c.setFillColor(colors.white)
-    c.setFont("Helvetica-Bold", 6.5)
-    c.drawCentredString(sx + sw_3d / 2, y_top - 15, "TRACTION MACHINE & BEDPLATE")
-
-    floor_names = ["الدور الأرضي", "الدور الأول", "الدور الثاني", "الدور الثالث", "الدور الرابع", "الدور الخامس"]
-    for i in range(stops):
-        fy = y_fl_g + i * fl_h
-        f_txt = floor_names[i] if i < len(floor_names) else f"F{i}"
+        c.setLineWidth(0.5)
+        c.setDash(6, 3)
+        c.line(car_cl_x, oy - wt - 5, car_cl_x, oy + D + wt + 5)
+        c.line(ox - wt - 5, ry, ox + W + wt + 5, ry)
+        c.restoreState()
+    
+        cad_dim_h(c, cx + 3.5, cx + cw_px - 3.5, cy + cd_px * 0.72, f"CW {cab_w_mm}", "#dc2626", above=True, fs=5.4)
+        cad_dim_v(c, cy + 3.5, cy + cd_px - 3.5, cx + cw_px * 0.76, f"CD {cab_d_mm}", "#dc2626", left=False, fs=5.4)
+    
+        rl_x = ox + rail_l_mm * sc
+        rr_x = ox + rail_r_mm * sc
         c.setFillColor(colors.HexColor("#cbd5e1"))
-        c.rect(sx + sw_3d + 10, fy - 5, 76, 7, fill=1, stroke=1)
-        c.setFillColor(colors.HexColor("#bae6fd"))
-        c.rect(sx + sw_3d - 4, fy + 2, 9, 40, fill=1, stroke=1)
+        c.setStrokeColor(colors.HexColor("#0f172a"))
+        c.rect(ox, ry - 4, max(3, rl_x - ox - 3), 8, fill=1, stroke=1)
+        c.rect(rr_x + 3, ry - 4, max(3, (ox + W) - (rr_x + 3)), 8, fill=1, stroke=1)
         c.setFillColor(colors.HexColor("#0f172a"))
-        c.setFont(f_bold, 7.6)
-        c.drawCentredString(sx + sw_3d + 48, fy + 9, ar(f_txt))
+        c.rect(rl_x - 2.5, ry - 4.5, 2.5, 9, fill=1, stroke=0)
+        c.rect(rl_x, ry - 1.5, 5.5, 3, fill=1, stroke=0)
+        c.rect(rr_x, ry - 4.5, 2.5, 9, fill=1, stroke=0)
+        c.rect(rr_x - 5.5, ry - 1.5, 5.5, 3, fill=1, stroke=0)
+    
+        if not is_rear:
+            cwt_x = (ox + W - 14) if is_right else (ox + 5)
+            cwt_h = cwt_dbg_mm * sc
+            cy1, cy2 = ry - cwt_h / 2.0, ry + cwt_h / 2.0
+            c.setFillColor(colors.HexColor("#94a3b8"))
+            c.setStrokeColor(colors.HexColor("#0f172a"))
+            c.rect(cwt_x, cy1, 8, cwt_h, fill=1, stroke=1)
+            wx = (ox + W) if is_right else ox
+            for ty in [cy1 - 4, cy2 + 4]:
+                c.setFillColor(colors.HexColor("#cbd5e1"))
+                c.rect(min(wx, cwt_x), ty - 2.5, abs(cwt_x - wx) + 8, 5, fill=1, stroke=1)
+                c.setFillColor(colors.HexColor("#0f172a"))
+                c.rect(cwt_x + 1.5, ty - 1.5, 5, 3, fill=1, stroke=0)
+            lx1, lx2 = ox - wt - 10, ox - wt - 22
+            cad_dim_v(c, cy2 + 4, oy + D, lx1, f"{cwt_top_mm}", "#0f172a", left=True, fs=5.2, ext_x=ox)
+            cad_dim_v(c, cy1 - 4, cy2 + 4, lx1, f"CW DBG {cwt_dbg_mm}", "#1e3a8a", left=True, fs=5.2, ext_x=cwt_x)
+            cad_dim_v(c, oy, cy1 - 4, lx1, f"{cwt_bot_mm}", "#0f172a", left=True, fs=5.2, ext_x=ox)
+            cad_dim_v(c, oy, oy + D, lx2, f"GAP {max(50, car_cwt_gap_mm)} mm", "#dc2626", left=True, fs=5.2)
+        else:
+            cwt_w = cw_px * 0.62
+            c.setFillColor(colors.HexColor("#94a3b8"))
+            c.rect(car_cl_x - cwt_w / 2.0, oy + D - 16, cwt_w, 8, fill=1, stroke=1)
+    
+        def draw_door_unit(cl_x, dy, dw, top=False):
+            dx = cl_x - dw / 2.0
+            y_ld = dy if top else dy - wt
+            c.setFillColor(colors.HexColor("#334155"))
+            c.setStrokeColor(colors.HexColor("#0f172a"))
+            c.rect(dx - 4.5, y_ld, 4.5, wt, fill=1, stroke=1)
+            c.rect(dx + dw, y_ld, 4.5, wt, fill=1, stroke=1)
+            c.setFillColor(colors.HexColor("#fef3c7" if is_semi else "#dcfce7"))
+            c.setStrokeColor(colors.HexColor("#d97706" if is_semi else "#059669"))
+            c.rect(dx, y_ld + 2.5, dw, wt - 5, fill=1, stroke=1)
+            y_cd = (cy + cd_px) if top else (cy - 7.0)
+            p_l = (dw * 0.12) if is_tele else (dw * 0.32)
+            p_r = (dw * 0.54) if is_tele else (dw * 0.32)
+            c.setFillColor(colors.HexColor("#0284c7"))
+            c.setStrokeColor(colors.HexColor("#0f172a"))
+            c.rect(dx - p_l, y_cd, dw + p_l + p_r, 7.0, fill=1, stroke=1)
+    
+        draw_door_unit(car_cl_x, oy, dop_px, top=False)
         if is_180:
+            draw_door_unit(car_cl_x, oy + D, dop_px, top=True)
+    
+        sx_door = car_cl_x - dop_px / 2.0
+        ro_px = (door_op_mm + 160) * sc
+        cad_dim_h(c, ox, rl_x, oy + D + wt + 10, f"BKT {bkt_l_mm}", "#1e3a8a", above=True, fs=5.2, ext_y=oy + D)
+        cad_dim_h(c, rl_x, rr_x, oy + D + wt + 10, f"CAR DBG {car_dbg_mm}", "#1e3a8a", above=True, fs=5.2, ext_y=oy + D)
+        cad_dim_h(c, rr_x, ox + W, oy + D + wt + 10, f"BKT {bkt_r_mm}", "#1e3a8a", above=True, fs=5.2, ext_y=oy + D)
+        cad_dim_h(c, cx - 3, cx + cw_px + 3, oy + D + wt + 22, f"CAR OUTER {cab_w_mm + 70} mm", "#475569", above=True, fs=5.2, ext_y=cy + cd_px)
+        cad_dim_h(c, ox, car_cl_x, oy + D + wt + 34, f"CAR CL {int(round(car_center_x_mm))} mm", "#0284c7", above=True, fs=5.2, ext_y=oy + D)
+    
+        cad_dim_h(c, ox, sx_door, oy - wt - 10, f"{jamb_l_mm}", "#0f172a", above=False, fs=5.2, ext_y=oy - wt)
+        cad_dim_h(c, sx_door, sx_door + dop_px, oy - wt - 10, f"OP {door_op_mm}", "#059669", above=False, fs=5.2)
+        cad_dim_h(c, sx_door + dop_px, ox + W, oy - wt - 10, f"{jamb_r_mm}", "#0f172a", above=False, fs=5.2, ext_y=oy - wt)
+        cad_dim_h(c, car_cl_x - ro_px / 2.0, car_cl_x + ro_px / 2.0, oy - wt - 22, f"ROUGH OP {door_op_mm + 160} mm", "#dc2626", above=False, fs=5.2)
+        cad_dim_h(c, ox, ox + W, oy - wt - 34, f"SHAFT WIDTH {shaft_w_mm} mm", "#0284c7", above=False, fs=5.4, ext_y=oy - wt)
+    
+        rx1, rx2 = ox + W + wt + 10, ox + W + wt + 22
+        cad_dim_v(c, oy, cy, rx1, f"{front_gap_mm}", "#475569", left=False, fs=5.2, ext_x=ox + W)
+        cad_dim_v(c, cy, cy + cd_px, rx1, f"OUTER D {cab_d_mm + 70}", "#0f172a", left=False, fs=5.2, ext_x=cx + cw_px)
+        cad_dim_v(c, cy + cd_px, oy + D, rx1, f"{rear_gap_mm}", "#475569", left=False, fs=5.2, ext_x=ox + W)
+        cad_dim_v(c, oy, oy + D, rx2, f"SHAFT DEPTH {shaft_d_mm} mm", "#0284c7", left=False, fs=5.4, ext_x=ox + W)
+        c.showPage()
+    
+        c.setPageSize(A4)
+        draw_header_footer(c, w, h, f_reg, f_bold, 3, 3, "المقطع الرأسي وجدول تقطيع السكك والكونسولات", f"{doc_ref}-03")
+        sx, sw_3d = 165, 180
+        y_pit_bot, pit_h = 265, 50
+        y_fl_g = y_pit_bot + pit_h
+        fl_h = min(70, int(290 / max(1, stops - 1)))
+        y_fl_top = y_fl_g + (stops - 1) * fl_h
+        y_top = y_fl_top + 78
+    
+        c.setFillColor(colors.HexColor("#f0f9ff" if is_steel else "#e2e8f0"))
+        c.setStrokeColor(colors.HexColor("#0284c7" if is_steel else "#0f172a"))
+        c.rect(sx - 10, y_pit_bot - 10, sw_3d + 20, y_top - y_pit_bot + 20, fill=1, stroke=1)
+        c.setFillColor(colors.white)
+        c.rect(sx, y_pit_bot, sw_3d, y_top - y_pit_bot, fill=1, stroke=1)
+        c.setStrokeColor(colors.HexColor("#64748b"))
+        c.line(sx + sw_3d / 2, y_pit_bot + 1, sx + sw_3d / 2, y_top - 1)
+        c.line(sx + 22, y_pit_bot + 1, sx + 22, y_top - 1)
+        c.setFillColor(colors.HexColor("#fef2f2"))
+        c.rect(sx + 1, y_pit_bot + 1, sw_3d - 2, pit_h, fill=1, stroke=0)
+        c.setFillColor(colors.HexColor("#f59e0b"))
+        c.rect(sx + sw_3d / 2 - 7, y_pit_bot + 6, 14, 16, fill=1, stroke=1)
+        c.setFillColor(colors.HexColor("#0f172a"))
+        c.roundRect(sx + 10, y_top - 20, sw_3d - 20, 15, 3, fill=1, stroke=0)
+        c.setFillColor(colors.white)
+        c.setFont("Helvetica-Bold", 6.5)
+        c.drawCentredString(sx + sw_3d / 2, y_top - 15, "TRACTION MACHINE & BEDPLATE")
+    
+        floor_names = ["الدور الأرضي", "الدور الأول", "الدور الثاني", "الدور الثالث", "الدور الرابع", "الدور الخامس"]
+        for i in range(stops):
+            fy = y_fl_g + i * fl_h
+            f_txt = floor_names[i] if i < len(floor_names) else f"F{i}"
             c.setFillColor(colors.HexColor("#cbd5e1"))
-            c.rect(sx - 86, fy - 5, 76, 7, fill=1, stroke=1)
-            c.setFillColor(colors.HexColor("#bbf7d0"))
-            c.rect(sx - 5, fy + 2, 9, 40, fill=1, stroke=1)
-
-    cab_3d_w, cab_3d_h = 90, 48
-    cab_3d_x, cab_3d_y = sx + (sw_3d - cab_3d_w) / 2, y_fl_top + 4
-    c.setFillColor(colors.HexColor("#1e3a8a"))
-    c.rect(cab_3d_x, cab_3d_y, cab_3d_w, cab_3d_h, fill=1, stroke=1)
-    c.setFillColor(colors.white)
-    c.setFont("Helvetica-Bold", 7.4)
-    c.drawCentredString(cab_3d_x + cab_3d_w / 2, cab_3d_y + 27, f"{d['load']} KG ({d['prs']}P)")
-    c.setFont("Helvetica", 6.2)
-    c.drawCentredString(cab_3d_x + cab_3d_w / 2, cab_3d_y + 14, "CH 2200 | OPH 2050")
-
-    dx1 = sx - 96 if is_180 else sx - 22
-    dx2 = dx1 - 15
-    cad_dim_v(c, y_pit_bot, y_fl_g, dx1, f"PIT {pit_mm}", "#dc2626", left=True, ext_x=sx)
-    cad_dim_v(c, y_fl_g, y_fl_top, dx1, f"TRAVEL {travel_mm}", "#0f172a", left=True, ext_x=sx)
-    cad_dim_v(c, y_fl_top, y_top, dx1, f"OH {oh_mm}", "#0284c7", left=True, ext_x=sx)
-    cad_dim_v(c, y_pit_bot, y_top, dx2, f"TOTAL H {total_shaft_h_mm} mm", "#1e3a8a", left=True, ext_x=sx)
-
-    rail_run = total_shaft_h_mm - 120
-    bars_5m, rem_mm = rail_run // 5000, rail_run % 5000
-    bkt_per_line = math.ceil(rail_run / 2000) + 1
-    bom_rows = [
-        [ar("الكمية والمقاس للمصنع والموقع"), ar("بند التوريد والتركيب (BOM)")],
-        [f"2 Lines x ({bars_5m}x 5000mm + 1x {rem_mm}mm) - {d['car_rail']}", ar("سكك توجيه الكابينة (Car Rails)")],
-        [f"2 Lines x ({bars_5m}x 5000mm + 1x {rem_mm}mm) - {d['cwt_rail']}", ar("سكك توجيه الثقل (CWT Rails)")],
-        [f"Car: {bkt_per_line*2} pcs | CWT: {bkt_per_line*2} pcs (Max Pitch 2000mm)", ar("كونسولات التثبيت (1st @ 300mm)")],
-        [f"Ropes: ~{int((total_shaft_h_mm * 2.3)/1000)}m/line | Flex Cable: ~{int((total_shaft_h_mm * 0.65)/1000)}m", ar("أطوال الحبال والكابل المرن")],
-    ]
-    bom_tbl = Table(bom_rows, colWidths=(316, 230), rowHeights=21)
-    bom_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0f172a")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), f_bold),
-        ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-        ("FONTNAME", (1, 1), (1, -1), f_reg),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.0),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("GRID", (0, 0), (-1, -1), 0.7, colors.HexColor("#94a3b8")),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
-    ]))
-    bom_tbl.wrapOn(c, w, h)
-    bom_tbl.drawOn(c, 24, 130)
-
-    sig_rows = [
-        [ar("اعتماد العميل / المقاول"), ar("إعداد واعتماد مهندس التصميم")],
-        [ar(f"المشروع: {d['client']}"), ar("م. بهاء منصور — شركة إيليفيشن تك")],
-        [ar("التوقيع والختم: _______"), ar("التوقيع والختم: _________")],
-    ]
-    sig_tbl = Table(sig_rows, colWidths=(273, 273), rowHeights=(22, 22, 26))
-    sig_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e3a8a")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), f_bold),
-        ("FONTNAME", (0, 1), (-1, -1), f_reg),
-        ("FONTSIZE", (0, 0), (-1, -1), 9.0),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("GRID", (0, 0), (-1, -1), 0.8, colors.HexColor("#94a3b8")),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f8fafc")),
-    ]))
-    sig_tbl.wrapOn(c, w, h)
-    sig_tbl.drawOn(c, 24, 48)
-    c.showPage()
-    c.save()
-    buf.seek(0)
-    return buf
-
-
-
-
+            c.rect(sx + sw_3d + 10, fy - 5, 76, 7, fill=1, stroke=1)
+            c.setFillColor(colors.HexColor("#bae6fd"))
+            c.rect(sx + sw_3d - 4, fy + 2, 9, 40, fill=1, stroke=1)
+            c.setFillColor(colors.HexColor("#0f172a"))
+            c.setFont(f_bold, 7.6)
+            c.drawCentredString(sx + sw_3d + 48, fy + 9, ar(f_txt))
+            if is_180:
+                c.setFillColor(colors.HexColor("#cbd5e1"))
+                c.rect(sx - 86, fy - 5, 76, 7, fill=1, stroke=1)
+                c.setFillColor(colors.HexColor("#bbf7d0"))
+                c.rect(sx - 5, fy + 2, 9, 40, fill=1, stroke=1)
+    
+        cab_3d_w, cab_3d_h = 90, 48
+        cab_3d_x, cab_3d_y = sx + (sw_3d - cab_3d_w) / 2, y_fl_top + 4
+        c.setFillColor(colors.HexColor("#1e3a8a"))
+        c.rect(cab_3d_x, cab_3d_y, cab_3d_w, cab_3d_h, fill=1, stroke=1)
+        c.setFillColor(colors.white)
+        c.setFont("Helvetica-Bold", 7.4)
+        c.drawCentredString(cab_3d_x + cab_3d_w / 2, cab_3d_y + 27, f"{d['load']} KG ({d['prs']}P)")
+        c.setFont("Helvetica", 6.2)
+        c.drawCentredString(cab_3d_x + cab_3d_w / 2, cab_3d_y + 14, "CH 2200 | OPH 2050")
+    
+        dx1 = sx - 96 if is_180 else sx - 22
+        dx2 = dx1 - 15
+        cad_dim_v(c, y_pit_bot, y_fl_g, dx1, f"PIT {pit_mm}", "#dc2626", left=True, ext_x=sx)
+        cad_dim_v(c, y_fl_g, y_fl_top, dx1, f"TRAVEL {travel_mm}", "#0f172a", left=True, ext_x=sx)
+        cad_dim_v(c, y_fl_top, y_top, dx1, f"OH {oh_mm}", "#0284c7", left=True, ext_x=sx)
+        cad_dim_v(c, y_pit_bot, y_top, dx2, f"TOTAL H {total_shaft_h_mm} mm", "#1e3a8a", left=True, ext_x=sx)
+    
+        rail_run = total_shaft_h_mm - 120
+        bars_5m, rem_mm = rail_run // 5000, rail_run % 5000
+        bkt_per_line = math.ceil(rail_run / 2000) + 1
+        bom_rows = [
+            [ar("الكمية والمقاس للمصنع والموقع"), ar("بند التوريد والتركيب (BOM)")],
+            [f"2 Lines x ({bars_5m}x 5000mm + 1x {rem_mm}mm) - {d['car_rail']}", ar("سكك توجيه الكابينة (Car Rails)")],
+            [f"2 Lines x ({bars_5m}x 5000mm + 1x {rem_mm}mm) - {d['cwt_rail']}", ar("سكك توجيه الثقل (CWT Rails)")],
+            [f"Car: {bkt_per_line*2} pcs | CWT: {bkt_per_line*2} pcs (Max Pitch 2000mm)", ar("كونسولات التثبيت (1st @ 300mm)")],
+            [f"Ropes: ~{int((total_shaft_h_mm * 2.3)/1000)}m/line | Flex Cable: ~{int((total_shaft_h_mm * 0.65)/1000)}m", ar("أطوال الحبال والكابل المرن")],
+        ]
+        bom_tbl = Table(bom_rows, colWidths=(316, 230), rowHeights=21)
+        bom_tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0f172a")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), f_bold),
+            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+            ("FONTNAME", (1, 1), (1, -1), f_reg),
+            ("FONTSIZE", (0, 0), (-1, -1), 8.0),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("GRID", (0, 0), (-1, -1), 0.7, colors.HexColor("#94a3b8")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+        ]))
+        bom_tbl.wrapOn(c, w, h)
+        bom_tbl.drawOn(c, 24, 130)
+    
+        sig_rows = [
+            [ar("اعتماد العميل / المقاول"), ar("إعداد واعتماد مهندس التصميم")],
+            [ar(f"المشروع: {d['client']}"), ar("م. بهاء منصور — شركة إيليفيشن تك")],
+            [ar("التوقيع والختم: _______"), ar("التوقيع والختم: _________")],
+        ]
+        sig_tbl = Table(sig_rows, colWidths=(273, 273), rowHeights=(22, 22, 26))
+        sig_tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e3a8a")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), f_bold),
+            ("FONTNAME", (0, 1), (-1, -1), f_reg),
+            ("FONTSIZE", (0, 0), (-1, -1), 9.0),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("GRID", (0, 0), (-1, -1), 0.8, colors.HexColor("#94a3b8")),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f8fafc")),
+        ]))
+        sig_tbl.wrapOn(c, w, h)
+        sig_tbl.drawOn(c, 24, 48)
+        c.showPage()
+        c.save()
+        buf.seek(0)
+        return buf
+    
+    
+    
+    
