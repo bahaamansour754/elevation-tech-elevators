@@ -209,23 +209,11 @@ def build_shop_drawing_pdf(d):
         c.setFont(f_bold, 8.5)
         c.drawString(tb_x + 10, yy - 4, ar(v) if any("\u0600" <= ch <= "\u06FF" for ch in v) else v)
 
-    # Clean True-Scale Plan Drawing (Left Area — Zero Stray Horizontal Lines!)
-    area_w, area_h = tb_x - 40, lh - 150
-    sc = min(260 / d["sw"], 260 / d["sd"])
-    W, D = d["sw"] * sc, d["sd"] * sc
-    cw_px, cd_px, dop_px = d["cab_w"] * sc, d["cab_d"] * sc, d["door_op"] * sc
-    ox = 24 + (area_w - W) / 2
-    oy = 56 + (area_h - D) / 2
-    wt = 14
-
-    # Shaft Walls
-    c.setFillColor(colors.HexColor("#e2e8f0"))
-    c.setStrokeColor(colors.HexColor("#0f172a"))
-    c.setLineWidth(1.4)
-    c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
+    
+    [6:51 م، 2026/12/23] Bahaa Mansour: c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
     c.setFillColor(colors.white)
     c.rect(ox, oy, W, D, fill=1, stroke=1)
-    
+
     is_90 = "90°" in d["doors_cfg"]
     is_180 = "180°" in d["doors_cfg"]
     is_rear = "خلف" in d["cw"]
@@ -243,50 +231,181 @@ def build_shop_drawing_pdf(d):
     c.setLineWidth(0.6)
     c.rect(cx + 3, cy + 3, cw_px - 6, cd_px - 6, fill=0, stroke=1)
 
+    c.setFillCo…
+[6:54 م، 2026/12/23] Bahaa Mansour: import streamlit as st
+import base64, os
+from datetime import datetime
+from pdf_engine import build_shop_drawing_pdf
+
+st.set_page_config(page_title="Elevation Tech | منصة هندسة المصاعد", page_icon="🛗", layout="wide")
+
+def img_b64(path):
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return base64.b64encode(f.read()).decode()
+    return ""
+
+logo_data = img_b64("elevation logo.jpeg") or img_b64("logo.png")
+bg_data = img_b64("bg_elevators.jpg") or img_b64("bg_elevators.png")
+
+st.markdown("""
+<style>
+@import url('https://googleapis.com');
+html, body, [class*='css'] { font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; }
+div.stButton > button, div.stDownloadButton > button {
+    background: linear-gradient(90deg, #1e…
+[6:58 م، 2026/12/23] Bahaa Mansour: [ar(f"{d['dtype']} ({d['door_op']} سم)"), ar("نوع وفتحة الباب"), ar(d['m_type']), ar("نظام الجر والماكينة")],
+[7:15 م، 2026/12/23] Bahaa Mansour: # ==================== TRUE-SCALE MECHANICAL CAD SHOP DRAWING ====================
+    area_w, area_h = tb_x - 36, lh - 144
+    sc = min(255 / d["sw"], 255 / d["sd"])
+    W, D = d["sw"] * sc, d["sd"] * sc
+    cw_px, cd_px, dop_px = d["cab_w"] * sc, d["cab_d"] * sc, d["door_op"] * sc
+    ox = 24 + (area_w - W) / 2
+    oy = 58 + (area_h - D) / 2
+    wt = 15
+    is_steel = "Steel" in d["shaft_mat"] or "حديد" in d["shaft_mat"]
+    is_tele = "تلسكوبي" in d["dtype"] or "Telescopic" in d["dtype"]
+    is_90 = "90°" in d["doors_cfg"]
+    is_180 = "180°" in d["doors_cfg"]
+    is_rear = "خلف" in d["cw"]
+    is_right = "يمين" in d["cw"]
+
+    # 1. Shaft Structure (Concrete Hatching OR Steel Columns)
+    if is_steel:
+        c.setStrokeColor(colors.HexColor("#334155"))
+        c.setLineWidth(1.2)
+        c.rect(ox - 4, oy - 4, W + 8, D + 8, fill=0, stroke=1)
+        c.rect(ox, oy, W, D, fill=0, stroke=1)
+        c.setFillColor(colors.HexColor("#1e3a8a"))
+        for col_x in [ox - 12, ox + W]:
+            for col_y in [oy - 12, oy + D]:
+                c.rect(col_x, col_y, 12, 12, fill=1, stroke=1)
+        c.setFont(f_bold, 6.5)
+        c.drawString(ox - 12, oy + D + 15, "STEEL TOWER (SHS COLUMNS)")
+    else:
+        c.setFillColor(colors.HexColor("#e2e8f0"))
+        c.setStrokeColor(colors.HexColor("#0f172a"))
+        c.setLineWidth(1.4)
+        c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
+        # Architectural Concrete Hatch Lines
+        c.saveState()
+        c.setStrokeColor(colors.HexColor("#94a3b8"))
+        c.setLineWidth(0.5)
+        for hx in range(int(ox - wt), int(ox + W + wt), 10):
+            c.line(hx, oy - wt, hx + 6, oy)
+            c.line(hx, oy + D, hx + 6, oy + D + wt)
+        c.restoreState()
+        c.setFillColor(colors.white)
+        c.rect(ox, oy, W, D, fill=1, stroke=1)
+
+    # Centerlines (Short & Clean inside shaft only)
+    c.saveState()
+    c.setStrokeColor(colors.HexColor("#0284c7"))
+    c.setLineWidth(0.5)
+    c.setDash(5, 3)
+    c.line(ox + W / 2, oy - 8, ox + W / 2, oy + D + 8)
+    c.restoreState()
+
+    # 2. Cabin Position & Structure
+    cx = ox + (W - cw_px) / 2 + (-9 if is_right else (9 if not is_rear else 0))
+    cy = oy + (D - cd_px) / 2 if is_180 else oy + 28
+    ry = cy + cd_px / 2
+
+    c.setFillColor(colors.HexColor("#f8fafc"))
+    c.setStrokeColor(colors.HexColor("#0f172a"))
+    c.setLineWidth(1.6)
+    c.rect(cx, cy, cw_px, cd_px, fill=1, stroke=1)
+    c.setStrokeColor(colors.HexColor("#475569"))
+    c.setLineWidth(0.6)
+    c.rect(cx + 3.5, cy + 3.5, cw_px - 7, cd_px - 7, fill=0, stroke=1)
+
+    # Cabin Labels
     c.setFillColor(colors.HexColor("#dc2626"))
     c.setFont(f_bold, 8.5)
-    c.drawCentredString(cx + cw_px / 2, cy + cd_px / 2 + 4, f"CABIN: {int(d['cab_w']*10)} x {int(d['cab_d']*10)} mm")
+    c.drawCentredString(cx + cw_px / 2, cy + cd_px / 2 + 5, f"CABIN: {int(d['cab_w']*10)} x {int(d['cab_d']*10)} mm")
     c.setFillColor(colors.HexColor("#1e3a8a"))
     c.setFont(f_bold, 7.5)
-    c.drawCentredString(cx + cw_px / 2, cy + cd_px / 2 - 8, f"{d['load']} KG ({d['prs']} Persons)")
+    c.drawCentredString(cx + cw_px / 2, cy + cd_px / 2 - 7, f"{d['load']} KG ({d['prs']} Persons) | {d['speed']}")
 
-    rl_x, rr_x = cx - 7, cx + cw_px + 7
+    # 3. Car T-Rails & Wall Brackets (Detailed CAD Profile)
+    rl_x, rr_x = cx - 8, cx + cw_px + 8
+    c.setFillColor(colors.HexColor("#cbd5e1"))
+    c.setStrokeColor(colors.HexColor("#0f172a"))
+    c.setLineWidth(0.8)
+    # Left & Right Wall Brackets
+    c.rect(ox, ry - 7, rl_x - ox - 4, 14, fill=1, stroke=1)
+    c.rect(rr_x + 4, ry - 7, (ox + W) - (rr_x + 4), 14, fill=1, stroke=1)
+    # True T-Rail Sections (Left & Right)
     c.setFillColor(colors.HexColor("#0f172a"))
-    c.rect(rl_x - 3, ry - 6, 6, 12, fill=1, stroke=0)
-    c.rect(rr_x - 3, ry - 6, 6, 12, fill=1, stroke=0)
+    c.rect(rl_x - 4, ry - 6, 3, 12, fill=1, stroke=0)
+    c.rect(rl_x - 1, ry - 1.5, 6, 3, fill=1, stroke=0)
+    c.rect(rr_x + 1, ry - 6, 3, 12, fill=1, stroke=0)
+    c.rect(rr_x - 5, ry - 1.5, 6, 3, fill=1, stroke=0)
 
+    # 4. Counterweight Frame + T-Rails + Brackets
     if not is_rear:
-        cwt_x = (ox + W - 20) if is_right else (ox + 10)
+        cwt_x = (ox + W - 22) if is_right else (ox + 12)
         cwt_h = cd_px * 0.68
-        c.setFillColor(colors.HexColor("#475569"))
-        c.rect(cwt_x, ry - cwt_h / 2, 10, cwt_h, fill=1, stroke=1)
+        cy1, cy2 = ry - cwt_h / 2, ry + cwt_h / 2
+        c.setFillColor(colors.HexColor("#64748b"))
+        c.setStrokeColor(colors.HexColor("#0f172a"))
+        c.rect(cwt_x, cy1, 10, cwt_h, fill=1, stroke=1)
+        # CWT T-Rails & Brackets
+        wx = (ox + W) if is_right else ox
+        for ty in [cy1 - 3, cy2 + 3]:
+            c.setFillColor(colors.HexColor("#cbd5e1"))
+            c.line(wx, ty, cwt_x + 5, ty)
+            c.setFillColor(colors.HexColor("#0f172a"))
+            c.rect(cwt_x + 2, ty - 2, 6, 4, fill=1, stroke=0)
+        draw_dim_v(c, cy1 - 3, cy2 + 3, ox - wt - 12, f"CWT DBG={int(cwt_h/sc*10)}", f_bold, "#475569", left=True)
     else:
         cwt_w = cw_px * 0.62
-        c.setFillColor(colors.HexColor("#475569"))
-        c.rect(ox + (W - cwt_w) / 2, oy + D - 20, cwt_w, 10, fill=1, stroke=1)
+        cx1, cx2, cwt_y = ox + (W - cwt_w) / 2, ox + (W + cwt_w) / 2, oy + D - 20
+        c.setFillColor(colors.HexColor("#64748b"))
+        c.rect(cx1, cwt_y, cwt_w, 10, fill=1, stroke=1)
+        for tx_r in [cx1 - 3, cx2 + 3]:
+            c.line(tx_r, oy + D, tx_r, cwt_y + 5)
+            c.setFillColor(colors.HexColor("#0f172a"))
+            c.rect(tx_r - 2, cwt_y + 2, 4, 6, fill=1, stroke=0)
+
+    # 5. Landing Door + Car Door + 30mm Running Clearance + Door Leaves
+    def draw_door_assembly(dx, dy, dw, is_top=False):
+        sgn = 1 if is_top else -1
+        # Landing Door Sill & Leaves
+        c.setFillColor(colors.white)
+        c.setStrokeColor(colors.HexColor("#059669"))
+        c.setLineWidth(1.3)
+        y_ld = dy if is_top else dy - wt
+        c.rect(dx, y_ld, dw, wt, fill=1, stroke=1)
+        # Car Door Operator & Leaves (with 30mm clearance gap)
+        y_cd = (cy + cd_px) if is_top else (cy - 6)
+        c.setFillColor(colors.HexColor("#bae6fd"))
+        c.setStrokeColor(colors.HexColor("#0284c7"))
+        c.rect(dx, y_cd, dw, 6, fill=1, stroke=1)
+        # Door Panels Split (Center vs Telescopic)
+        c.setStrokeColor(colors.HexColor("#0f172a"))
+        c.setLineWidth(1)
+        if is_tele:
+            c.line(dx + dw * 0.5, y_ld + 3, dx + dw * 0.5, y_ld + wt - 3)
+            c.drawCentredString(dx + dw / 2, y_ld + (wt + 4 if is_top else -9), f"TELESCOPIC OP={int(d['door_op']*10)}mm")
+        else:
+            c.line(dx + dw / 2, y_ld, dx + dw / 2, y_ld + wt)
+            c.drawCentredString(dx + dw / 2, y_ld + (wt + 4 if is_top else -9), f"CENTER OP={int(d['door_op']*10)}mm")
 
     sx_door = ox + (W - dop_px) / 2
-    c.setFillColor(colors.white)
-    c.setStrokeColor(colors.HexColor("#059669"))
-    c.setLineWidth(1.5)
-    c.rect(sx_door, oy - wt - 1, dop_px, wt + 8, fill=1, stroke=1)
-    c.setFillColor(colors.HexColor("#059669"))
-    c.setFont(f_bold, 7.5)
-    c.drawCentredString(sx_door + dop_px / 2, oy - wt - 11, f"ENTRY 1 ({int(d['door_op']*10)} mm)")
-
+    draw_door_assembly(sx_door, oy, dop_px, is_top=False)
     if is_180:
-        c.setFillColor(colors.white)
-        c.rect(sx_door, oy + D - 7, dop_px, wt + 8, fill=1, stroke=1)
-        c.setFillColor(colors.HexColor("#059669"))
-        c.drawCentredString(sx_door + dop_px / 2, oy + D + wt + 5, f"ENTRY 2 - 180° ({int(d['door_op']*10)} mm)")
-    elif is_90:
-        sy_door = cy + (cd_px - dop_px) / 2
-        c.setFillColor(colors.white)
-        c.rect(ox - wt - 1, sy_door, wt + 8, dop_px, fill=1, stroke=1)
+        draw_door_assembly(sx_door, oy + D, dop_px, is_top=True)
 
-    draw_dim_h(c, rl_x, rr_x, oy + D + wt + 18, f"CAR DBG = {int((d['cab_w']+14)*10)} mm", f_bold, "#1e3a8a", above=True)
-    draw_dim_h(c, ox, ox + W, oy - wt - 26, f"SHAFT WIDTH = {int(d['sw']*10)} mm", f_bold, "#0284c7", above=False)
-    draw_dim_v(c, oy, oy + D, ox + W + wt + 18, f"SHAFT DEPTH = {int(d['sd']*10)} mm", f_bold, "#0284c7", left=False)
+    # 6. Complete External Dimension Chains (No overlap!)
+    jamb_l = int((d["sw"] - d["door_op"]) * 5)
+    jamb_r = int(d["sw"] * 10 - d["door_op"] * 10 - jamb_l)
+    draw_dim_h(c, rl_x, rr_x, oy + D + wt + 22, f"CAR DBG = {int((d['cab_w']+16)*10)} mm", f_bold, "#1e3a8a", above=True)
+    draw_dim_h(c, ox, sx_door, oy - wt - 18, f"{jamb_l}", f_bold, "#0f172a", above=False)
+    draw_dim_h(c, sx_door, sx_door + dop_px, oy - wt - 18, f"OP {int(d['door_op']*10)}", f_bold, "#059669", above=False)
+    draw_dim_h(c, sx_door + dop_px, ox + W, oy - wt - 18, f"{jamb_r}", f_bold, "#0f172a", above=False)
+    draw_dim_h(c, ox, ox + W, oy - wt - 34, f"TOTAL SHAFT WIDTH = {int(d['sw']*10)} mm", f_bold, "#0284c7", above=False)
+    draw_dim_v(c, oy, oy + D, ox + W + wt + 16, f"TOTAL SHAFT DEPTH = {int(d['sd']*10)} mm", f_bold, "#0284c7", left=False)
 
     c.showPage()
 
