@@ -194,7 +194,7 @@ def cell(y_top, h_row, lbl, val="", split_x=None, lbl2="", val2=""):
                 c.setFont("Helvetica-Bold", 13)
                 c.drawCentredString(tx + tw / 2.0, ty + 78 + logo_h / 2.0 - 4, "ELEVATION TECH")
         
-            y = ty + 78
+             y = ty + 78
             cell(y, 24, "Sheet No.", "02 / 03", 0.45, "Ref. Drg. No.", p["ref"])
             y -= 24
             cell(y, 26, "Approved by", "CLIENT / CONSULTANT", 0.48, "Designed by", "ENG. BAHAA MANSOUR")
