@@ -105,14 +105,14 @@ def draw_cad_grid_border(c, lw, lh, scheme_name):
     c.drawRightString(x0 + w, 12, f"C:\\ELEVATION_TECH\\WORKING_PLANS\\{datetime.now().year}\\{scheme_name}.dwg")
     c.restoreState()
     return x0 + m, y0 + m, w - 2 * m, h - 2 * m
- def draw_euf_title_block(c, tx, ty, tw, th, d, p):
+def draw_euf_title_block(c, tx, ty, tw, th, d, p):
     c.saveState()
     c.setFillColor(colors.white)
     c.setStrokeColor(colors.HexColor("#0f172a"))
     c.setLineWidth(1.0)
     c.rect(tx, ty, tw, th, fill=1, stroke=1)
 
-    def cell(y_top, h_row, lbl, val="", split_x=None, lbl2="", val2=""):
+def cell(y_top, h_row, lbl, val="", split_x=None, lbl2="", val2=""):
         c.setStrokeColor(colors.HexColor("#0f172a"))
         c.setLineWidth(0.55)
         c.line(tx, y_top - h_row, tx + tw, y_top - h_row)
