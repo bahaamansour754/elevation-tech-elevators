@@ -315,19 +315,21 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     cdp = p["car_outer_d"] * sc
     # Snap Car Front Wall flush against Car Door (Eliminate artificial neck gap)
     door_stack_h = 6.5 + 2.4 + 7.5  # Landing Door + 35mm Clearance + Car Door
-    cy1 = oy + door_stack_h
     if p["is_180"]:
         cdp = (oy + D - door_stack_h) - cy1
+    is_90 = bool(p.get("is_90"))
+    side_door_right = is_90 and (not p.get("is_cwt_right"))
+    if is_90:
+        if side_door_right:
+            cwp = (ox + W - door_stack_h) - cx1
+        else:
+            cx1 = ox + door_stack_h
+    clx = cx1 + cwp / 2.0
     cly = cy1 + cdp / 2.0
-    clx = ox + p["car_cx"] * sc
-    cly = oy + p["car_cy"] * sc
     rlx = ox + p["rl_x"] * sc
     rrx = ox + p["rr_x"] * sc
     dx = ox + p["door_x1"] * sc
     dopp = p["dop_w"] * sc
-    is_90 = bool(p.get("is_90"))
-    side_door_right = is_90 and (not p.get("is_cwt_right"))
-
     c.saveState()
     if not is_90:
         # Standard Center-Guided Car Sling & Guide Shoes
