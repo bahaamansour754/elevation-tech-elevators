@@ -375,16 +375,18 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.restoreState()
 
     # Full Car Rail Assemblies
+    ry_1 = cy1 + cdp * 0.25
+    ry_2 = cy1 + cdp * 0.75
     if not is_90:
         _draw_rail_assembly(c, rlx, cly, ox, is_left=True)
         _draw_rail_assembly(c, rrx, cly, ox + W, is_left=False)
     else:
         rx_safe = rlx if side_door_right else rrx
         wall_safe = ox if side_door_right else (ox + W)
-        _draw_rail_assembly(c, rx_safe, cy1 + cdp * 0.25, wall_safe, is_left=side_door_right)
-        _draw_rail_assembly(c, rx_safe, cy1 + cdp * 0.75, wall_safe, is_left=side_door_right)
+        _draw_rail_assembly(c, rx_safe, ry_1, wall_safe, is_left=side_door_right)
+        _draw_rail_assembly(c, rx_safe, ry_2, wall_safe, is_left=side_door_right)
 
-    # Counterweight Assembly (Auto-relocates to Rear if 90° conflicts with Side CWT)
+    # Counterweight Assembly (Auto-relocates to Rear in 90° with Proper Ropes)
     cwt_rear_eff = p["is_cwt_rear"] or is_90
     if cwt_rear_eff:
         cwx1, cwx2 = cx1 + cwp * 0.15, cx1 + cwp * 0.85
@@ -498,17 +500,21 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     y_t2 = oy + D + wt + 23
     wall_t = 150 if p["is_steel"] else 200
     _dim_h(c, ox - wt, ox, y_t1, oy + D + wt, oy + D, f"{wall_t}", True, C_BLK)
-    if not cwt_rear_eff and not p.get("is_cwt_right"):
-        cwt_mid = (p['cwt_x1'] + p['cwt_x2']) / 2.0
-        _dim_h(c, ox, cwcx, y_t1, oy + D, cwy2, f"{int(round(cwt_mid))}", True, C_BLK)
-        _dim_h(c, cwcx, rlx, y_t1, cwy2, cly, f"{int(round(p['rl_x'] - cwt_mid))}", True, C_BLK)
+    if is_90:
+        _dim_h(c, ox, cwx1, y_t1, oy + D, cwcy, f"{int(round((cwx1 - ox) / sc))}", True, C_BLK)
+        _dim_h(c, cwx1, cwx2, y_t1, cwcy, cwcy, f"CW DBG {int(round((cwx2 - cwx1) / sc))}", True, C_BLU)
+        _dim_h(c, cwx2, ox + W, y_t1, cwcy, oy + D, f"{int(round((ox + W - cwx2) / sc))}", True, C_BLK)
     else:
-        _dim_h(c, ox, rlx, y_t1, oy + D, cly, f"{p['bkt_l']}", True, C_BLK)
-    _dim_h(c, rlx, rrx, y_t1, cly, cly, f"CAR DBG {p['car_dbg']}", True, C_BLK)
-    _dim_h(c, rrx, ox + W, y_t1, cly, oy + D, f"{p['bkt_r']}", True, C_BLK)
+        if not cwt_rear_eff and not p.get("is_cwt_right"):
+            cwt_mid = (p['cwt_x1'] + p['cwt_x2']) / 2.0
+            _dim_h(c, ox, cwcx, y_t1, oy + D, cwy2, f"{int(round(cwt_mid))}", True, C_BLK)
+            _dim_h(c, cwcx, rlx, y_t1, cwy2, cly, f"{int(round(p['rl_x'] - cwt_mid))}", True, C_BLK)
+        else:
+            _dim_h(c, ox, rlx, y_t1, oy + D, cly, f"{p['bkt_l']}", True, C_BLK)
+        _dim_h(c, rlx, rrx, y_t1, cly, cly, f"CAR DBG {p['car_dbg']}", True, C_BLK)
+        _dim_h(c, rrx, ox + W, y_t1, cly, oy + D, f"{p['bkt_r']}", True, C_BLK)
     _dim_h(c, ox + W, ox + W + wt, y_t1, oy + D, oy + D + wt, f"{wall_t}", True, C_BLK)
     _dim_h(c, ox, clx, y_t2, oy + D, cly, f"CAR CL {int(round(p['car_cx']))}", True, C_BLU)
-
     # Bottom Dimension Chain
     y_b1 = oy - wt - 10
     y_b2 = oy - wt - 23
