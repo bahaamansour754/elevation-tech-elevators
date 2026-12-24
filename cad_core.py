@@ -443,8 +443,9 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     wall_t = 150 if p["is_steel"] else 200
     _dim_h(c, ox - wt, ox, y_t1, oy + D + wt, oy + D, f"{wall_t}", True, C_BLK)
     if not p["is_cwt_rear"] and not p.get("is_cwt_right"):
-        _dim_h(c, ox, cwcx, y_t1, oy + D, cwy2, f"{int(round(p['cwt_cx']))}", True, C_BLK)
-        _dim_h(c, cwcx, rlx, y_t1, cwy2, cly, f"{int(round(p['rl_x'] - p['cwt_cx']))}", True, C_BLK)
+        cwt_mid = (p['cwt_x1'] + p['cwt_x2']) / 2.0
+        _dim_h(c, ox, cwcx, y_t1, oy + D, cwy2, f"{int(round(cwt_mid))}", True, C_BLK)
+        _dim_h(c, cwcx, rlx, y_t1, cwy2, cly, f"{int(round(p['rl_x'] - cwt_mid))}", True, C_BLK)
     else:
         _dim_h(c, ox, rlx, y_t1, oy + D, cly, f"{p['bkt_l']}", True, C_BLK)
     _dim_h(c, rlx, rrx, y_t1, cly, cly, f"CAR DBG {p['car_dbg']}", True, C_BLK)
