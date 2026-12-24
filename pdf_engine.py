@@ -10,6 +10,7 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Table, TableStyle
+from cad_drawer import render_euf_cad_page
 
 
 def ar(t):
@@ -255,262 +256,29 @@ def build_shop_drawing_pdf(d):
     c.showPage()
     lw, lh = landscape(A4)
     c.setPageSize((lw, lh))
-    wm(c, lw, lh, fb)
-    hf(c, lw, lh, fr, fb, 2, 3, "المسقط الأفقي التنفيذي والتصنيعي للبئر (Workshop Plan)", f"{ref}-02")
-    bx, by, bw, bh = 24, 38, lw - 48, lh - 112
-    c.setStrokeColor(colors.HexColor("#1e3a8a"))
-    c.setLineWidth(1.2)
-    c.rect(bx, by, bw, bh)
-    sw_l, tw_r = 175, 195
-    sx_l, tx_r = bx, bx + bw - tw_r
-    cx0, cw_cad = sx_l + sw_l, tx_r - (sx_l + sw_l)
-
-    c.setFillColor(colors.HexColor("#0f172a"))
-    c.rect(sx_l, by + bh - 22, sw_l, 22, fill=1, stroke=1)
-    c.setFillColor(colors.white)
-    c.setFont("Helvetica-Bold", 6.6)
-    c.drawCentredString(sx_l + sw_l / 2.0, by + bh - 14, "FACTORY & SITE CUT-LIST (mm)")
-    ty = by + bh - 22
-    specs = [
-        ("1. Shaft Clear (W x D)", f"{sw_mm} x {sd_mm} mm"),
-        ("2. Car Clear (Inner)", f"{cw_mm} x {cd_mm} x 2200 mm"),
-        ("3. Car Box (Factory Outer)", f"{cw_mm + 2 * wtk} x {cd_mm + 2 * wtk} mm"),
-        ("4. Car Sling Frame", f"{car_dbg - 60} mm (DBG - 60)"),
-        ("5. Door Clear Opening", f"{dop_mm} x 2050 mm"),
-        ("6. Civil Rough Opening", f"{rough_w} x 2200 mm"),
-        ("7. Wall Jambs (L / R)", f"L: {jamb_l} mm | R: {jamb_r} mm"),
-        ("8. Front Clearance", f"{sld}+{rng}+{cdd} = {fgap} mm"),
-        ("9. Car Guide Rail DBG", f"{car_dbg} mm ({d['car_rail']})"),
-        ("10. Car Brackets (L / R)", f"L: {bkt_l} mm | R: {bkt_r} mm"),
-        ("11. CWT DBG / Frame", f"DBG {cwt_dbg} | Frame {cwt_dbg - 40}"),
-        ("12. Car-CWT Safety Gap", f"{max(50, gap_cwt)} mm (Min 50)"),
-    ]
-    for idx, (k, v) in enumerate(specs):
-        rh = 24.5
-        if idx % 2 == 1:
-            c.setFillColor(colors.HexColor("#f8fafc"))
-            c.rect(sx_l, ty - rh, sw_l, rh, fill=1, stroke=0)
-        c.setStrokeColor(colors.HexColor("#cbd5e1"))
-        c.line(sx_l, ty - rh, sx_l + sw_l, ty - rh)
-        c.setFillColor(colors.HexColor("#475569"))
-        c.setFont("Helvetica-Bold", 5.5)
-        c.drawString(sx_l + 5, ty - 8.5, k)
-        c.setFillColor(colors.HexColor("#0f172a"))
-        c.setFont("Helvetica-Bold", 6.8)
-        c.drawString(sx_l + 5, ty - 18.5, v)
-        ty -= rh
-
-    c.setFillColor(colors.white)
-    c.setStrokeColor(colors.HexColor("#0f172a"))
-    c.rect(tx_r, by, tw_r, bh, fill=1, stroke=1)
-    c.setFillColor(colors.HexColor("#0f172a"))
-    c.rect(tx_r, by + bh - 26, tw_r, 26, fill=1, stroke=1)
-    c.setFillColor(colors.white)
-    c.setFont("Helvetica-Bold", 7.0)
-    c.drawCentredString(tx_r + tw_r / 2.0, by + bh - 10, "ELEVATION TECH • KSA")
-    c.setFillColor(colors.HexColor("#bae6fd"))
-    c.drawCentredString(tx_r + tw_r / 2.0, by + bh - 20, f"{'STEEL' if is_st else 'CONC'} {sw_mm}.{sd_mm}.{cw_mm}.{cd_mm}")
-
-    def tbr(yt, hr, l1, v1, l2=None, v2=None):
-        c.setStrokeColor(colors.HexColor("#64748b"))
-        c.line(tx_r, yt - hr, tx_r + tw_r, yt - hr)
-        c.setFillColor(colors.HexColor("#475569"))
-        c.setFont("Helvetica-Bold", 5.4)
-        c.drawString(tx_r + 5, yt - 8, l1)
-        ha1 = any("\u0600" <= ch <= "\u06FF" for ch in str(v1))
-        c.setFillColor(colors.HexColor("#0f172a"))
-        c.setFont(fb if ha1 else "Helvetica-Bold", 6.6)
-        c.drawString(tx_r + 5, yt - 17, ar(str(v1)) if ha1 else str(v1))
-        if l2:
-            m = tx_r + tw_r / 2.0
-            c.line(m, yt, m, yt - hr)
-            c.setFillColor(colors.HexColor("#475569"))
-            c.setFont("Helvetica-Bold", 5.4)
-            c.drawString(m + 5, yt - 8, l2)
-            ha2 = any("\u0600" <= ch <= "\u06FF" for ch in str(v2))
-            c.setFillColor(colors.HexColor("#0f172a"))
-            c.setFont(fb if ha2 else "Helvetica-Bold", 6.6)
-            c.drawString(m + 5, yt - 17, ar(str(v2)) if ha2 else str(v2))
-
-    yc = by + bh - 26
-    tbr(yc, 21, "PROJECT / CLIENT", d["client"][:25])
-    yc -= 21
-    tbr(yc, 21, "LOCATION", d["location"][:25])
-    yc -= 21
-    tbr(yc, 21, "DATE", datetime.now().strftime("%d/%m/%Y"), "SCALE", "1 : 20")
-    yc -= 21
-    tbr(yc, 21, "CAPACITY", f"{d['load']} KG ({d['prs']}P)", "SPEED / STOPS", f"{d['speed']} | {stops}F")
-    yc -= 21
-    tbr(yc, 21, "DRIVE / ROPING", f"{str(d['m_type']).split()[0]} | 2:1", "DOOR", dlbl[:14])
-    yc -= 21
-    tbr(yc, 21, "OH / PIT (mm)", f"{oh_mm} / {pit_mm}", "DWG NO", f"{ref}-02")
-    yc -= 21
-    c.setFillColor(colors.HexColor("#f0f9ff"))
-    c.rect(tx_r, yc - 52, tw_r, 52, fill=1, stroke=1)
-    c.setFillColor(colors.HexColor("#1e3a8a"))
-    c.setFont("Helvetica-Bold", 6.0)
-    c.drawString(tx_r + 5, yc - 10, "CLIENT / SITE APPROVAL:")
-    c.setFillColor(colors.HexColor("#0f172a"))
-    c.setFont("Helvetica", 5.6)
-    c.drawString(tx_r + 5, yc - 22, "[  ] APPROVED FOR FABRICATION")
-    c.drawString(tx_r + 5, yc - 34, "Name: _________")
-    c.drawString(tx_r + 5, yc - 46, "Sign / Date: _______")
-    c.setFillColor(colors.HexColor("#1e3a8a"))
-    c.setFont("Helvetica-Bold", 6.5)
-    c.drawCentredString(tx_r + tw_r / 2.0, by + 6, "Eng. Bahaa Mansour • Elevation Tech")
-    sc = min((cw_cad - 110.0) / max(1, sw_mm), (bh - 108.0) / max(1, sd_mm))
-    W, D = sw_mm * sc, sd_mm * sc
-    ox, oy = cx0 + (cw_cad - W) / 2.0 + 4.0, by + (bh - D) / 2.0
-    wt = 11 if is_st else 14
-
-    if is_st:
-        c.setFillColor(colors.HexColor("#e0f2fe"))
-        c.setStrokeColor(colors.HexColor("#0284c7"))
-        c.rect(ox - 5, oy - 5, W + 10, D + 10, fill=1, stroke=1)
-        c.setFillColor(colors.white)
-        c.rect(ox, oy, W, D, fill=1, stroke=1)
-        c.setFillColor(colors.HexColor("#1e3a8a"))
-        for scx in [ox - 11, ox + W]:
-            for scy in [oy - 11, oy + D]:
-                c.rect(scx, scy, 11, 11, fill=1, stroke=1)
-                c.line(scx, scy, scx + 11, scy + 11)
-    else:
-        c.setFillColor(colors.HexColor("#f8fafc"))
-        c.setStrokeColor(colors.HexColor("#0f172a"))
-        c.setLineWidth(1.2)
-        c.rect(ox - wt, oy - wt, W + wt * 2, D + wt * 2, fill=1, stroke=1)
-        c.saveState()
-        c.setStrokeColor(colors.HexColor("#2563eb"))
-        c.setFillColor(colors.HexColor("#0f172a"))
-        c.setLineWidth(0.45)
-        for gx in range(int(ox - wt + 4), int(ox + W + wt - 4), 14):
-            for gy in [oy - wt + 4, oy + D + 4]:
-                c.line(gx, gy, gx + 4, gy + 5)
-                c.line(gx + 4, gy + 5, gx + 6, gy + 1)
-                c.line(gx + 6, gy + 1, gx, gy)
-                c.circle(gx + 9, gy + 4, 0.5, fill=1, stroke=0)
-        for gy in range(int(oy - wt + 4), int(oy + D + wt - 4), 14):
-            for gx in [ox - wt + 4, ox + W + 4]:
-                c.line(gx, gy, gx + 5, gy + 4)
-                c.line(gx + 5, gy + 4, gx + 1, gy + 6)
-                c.line(gx + 1, gy + 6, gx, gy)
-                c.circle(gx + 4, gy + 9, 0.5, fill=1, stroke=0)
-        c.restoreState()
-        c.setFillColor(colors.white)
-        c.rect(ox, oy, W, D, fill=1, stroke=1)
-
-    cx, cy = ox + (car_cx - cw_mm / 2.0) * sc, oy + fgap * sc
-    cwp, cdp, dopp = cw_mm * sc, cd_mm * sc, dop_mm * sc
-    clx, ry = ox + car_cx * sc, cy + cdp / 2.0
-
-    c.setFillColor(colors.HexColor("#e2e8f0"))
-    c.rect(cx - 5, ry - 4.5, cwp + 10, 9, fill=1, stroke=1)
-    c.setFillColor(colors.white)
-    c.setLineWidth(1.2)
-    c.rect(cx, cy, cwp, cdp, fill=1, stroke=1)
-    c.setLineWidth(0.6)
-    c.rect(cx + 3.2, cy + 3.2, cwp - 6.4, cdp - 6.4, fill=0, stroke=1)
-
-    c.saveState()
-    c.setStrokeColor(colors.HexColor("#0284c7"))
-    c.setLineWidth(0.45)
-    c.setDash(5, 3)
-    c.line(clx, oy - wt - 4, clx, oy + D + wt + 4)
-    c.line(ox - wt - 4, ry, ox + W + wt + 4, ry)
-    c.restoreState()
-
-    dh(c, cx + 3.2, cx + cwp - 3.2, cy + cdp * 0.72, f"CW {cw_mm}", "#dc2626", abv=True)
-    dv(c, cy + 3.2, cy + cdp - 3.2, cx + cwp * 0.76, f"CD {cd_mm}", "#dc2626", lft=False)
-
-    rlx, rrx = ox + rl_mm * sc, ox + rr_mm * sc
-    c.setFillColor(colors.HexColor("#cbd5e1"))
-    c.rect(ox, ry - 3, max(3, rlx - ox - 2.5), 6, fill=1, stroke=1)
-    c.rect(rrx + 2.5, ry - 3, max(3, (ox + W) - (rrx + 2.5)), 6, fill=1, stroke=1)
-    c.setFillColor(colors.HexColor("#0f172a"))
-    c.rect(ox, ry - 6, 2.2, 12, fill=1, stroke=0)
-    c.rect(ox + W - 2.2, ry - 6, 2.2, 12, fill=1, stroke=0)
-    c.rect(rlx - 2.2, ry - 4.5, 2.2, 9, fill=1, stroke=0)
-    c.rect(rlx, ry - 1.2, 5.5, 2.4, fill=1, stroke=0)
-    c.rect(rrx, ry - 4.5, 2.2, 9, fill=1, stroke=0)
-    c.rect(rrx - 5.5, ry - 1.2, 5.5, 2.4, fill=1, stroke=0)
-    c.rect(rlx + 1.5, ry - 3.5, 5.5, 7, fill=0, stroke=1)
-    c.rect(rrx - 7.0, ry - 3.5, 5.5, 7, fill=0, stroke=1)
-    if not is_rr:
-        cwtw = 120 * sc
-        cwtx = (ox + W - cwtw - 7) if is_rt else (ox + 7)
-        cwtcx = cwtx + cwtw / 2.0
-        cwth = cwt_dbg * sc
-        cy1, cy2 = ry - cwth / 2.0, ry + cwth / 2.0
-        shh = 65 * sc
-        c.setFillColor(colors.white)
-        c.setStrokeColor(colors.HexColor("#0f172a"))
-        c.setLineWidth(1.0)
-        c.rect(cwtx, cy1, cwtw, cwth, fill=1, stroke=1)
-        c.setLineWidth(0.6)
-        c.rect(cwtx + 2, cy1 + shh, cwtw - 4, cwth - 2 * shh, fill=0, stroke=1)
-        c.line(cwtcx - 1.3, cy1 + shh, cwtcx - 1.3, cy2 - shh)
-        c.line(cwtcx + 1.3, cy1 + shh, cwtcx + 1.3, cy2 - shh)
-        wx = (ox + W) if is_rt else ox
-        for syr, dy in [(cy1, -1), (cy2, 1)]:
-            c.setFillColor(colors.HexColor("#0f172a"))
-            c.rect(cwtcx - 4, syr if dy > 0 else syr - 2, 8, 2, fill=1, stroke=0)
-            c.rect(cwtcx - 1.2, syr - 4 if dy > 0 else syr, 2.4, 4, fill=1, stroke=0)
-            c.setFillColor(colors.HexColor("#cbd5e1"))
-            c.rect(min(wx, cwtcx - 4), syr + (2 if dy > 0 else -5), abs(wx - cwtcx) + 4, 3, fill=1, stroke=1)
-        c.saveState()
-        c.setStrokeColor(colors.HexColor("#0f172a"))
-        c.setLineWidth(0.65)
-        for ro in range(0, 14, 3):
-            c.line(cwtcx - 3, ry - 7 + ro, rlx + 7, ry - 7 + ro)
-        c.restoreState()
-        dv(c, cy2, oy + D, ox - wt - 9, f"{cwt_top}", "#0f172a", lft=True, ex=ox)
-        dv(c, cy2 - shh, cy2, ox - wt - 9, "65", "#0f172a", lft=True)
-        dv(c, cy1 + shh, cy2 - shh, ox - wt - 9, f"CW DBG {cwt_dbg - 130}", "#1e3a8a", lft=True)
-        dv(c, cy1, cy1 + shh, ox - wt - 9, "65", "#0f172a", lft=True)
-        dv(c, oy, cy1, ox - wt - 9, f"{cwt_bot}", "#0f172a", lft=True, ex=ox)
-        dv(c, oy, oy + D, ox - wt - 21, f"GAP {max(50, gap_cwt)} mm", "#dc2626", lft=True)
-    else:
-        c.setFillColor(colors.white)
-        c.rect(clx - cwp * 0.3, oy + D - 16, cwp * 0.6, 9, fill=1, stroke=1)
-
-    def dr_door(dy, top=False):
-        dx = clx - dopp / 2.0
-        yw = dy if top else dy - wt
-        c.setFillColor(colors.white)
-        c.rect(dx, yw, dopp, wt, fill=1, stroke=0)
-        c.setFillColor(colors.HexColor("#334155"))
-        c.rect(dx - 4, yw, 4, wt, fill=1, stroke=1)
-        c.rect(dx + dopp, yw, 4, wt, fill=1, stroke=1)
-        yld = (dy + 1) if top else (dy - 6)
-        c.setFillColor(colors.HexColor("#f59e0b" if is_sm else "#10b981"))
-        c.rect(dx, yld, dopp, 4.5, fill=1, stroke=1)
-        ycd = (cy + cdp + 1) if top else (cy - 6)
-        pl = (dopp * 0.1) if is_tl else (dopp * 0.28)
-        pr = (dopp * 0.45) if is_tl else (dopp * 0.28)
-        c.setFillColor(colors.HexColor("#0284c7"))
-        c.rect(dx - pl, ycd, dopp + pl + pr, 4.5, fill=1, stroke=1)
-
-    dr_door(oy, False)
-    if is_180:
-        dr_door(oy + D, True)
-
-    sxd = clx - dopp / 2.0
-    rop = rough_w * sc
-    dh(c, ox, rlx, oy + D + wt + 9, f"BKT {bkt_l}", "#1e3a8a", abv=True, ey=oy + D)
-    dh(c, rlx, rrx, oy + D + wt + 9, f"CAR DBG {car_dbg}", "#1e3a8a", abv=True, ey=oy + D)
-    dh(c, rrx, ox + W, oy + D + wt + 9, f"BKT {bkt_r}", "#1e3a8a", abv=True, ey=oy + D)
-    dh(c, cx - 2, cx + cwp + 2, oy + D + wt + 21, f"CAR OUTER {cw_mm + 2 * wtk} mm", "#475569", abv=True, ey=cy + cdp)
-    dh(c, ox, clx, oy + D + wt + 33, f"CAR CL {int(round(car_cx))} mm", "#0284c7", abv=True, ey=oy + D)
-    dh(c, ox, sxd, oy - wt - 9, f"{jamb_l}", "#0f172a", abv=False, ey=oy - wt)
-    dh(c, sxd, sxd + dopp, oy - wt - 9, f"OP {dop_mm}", "#059669", abv=False)
-    dh(c, sxd + dopp, ox + W, oy - wt - 9, f"{jamb_r}", "#0f172a", abv=False, ey=oy - wt)
-    dh(c, clx - rop / 2.0, clx + rop / 2.0, oy - wt - 21, f"ROUGH OP {rough_w} mm", "#dc2626", abv=False)
-    dh(c, ox, ox + W, oy - wt - 33, f"SHAFT WIDTH {sw_mm} mm", "#0284c7", abv=False, ey=oy - wt)
-    dv(c, oy, cy, ox + W + wt + 9, f"{fgap}", "#475569", lft=False, ex=ox + W)
-    dv(c, cy, cy + cdp, ox + W + wt + 9, f"OUTER D {cd_mm + 2 * wtk}", "#0f172a", lft=False, ex=cx + cwp)
-    dv(c, cy + cdp, oy + D, ox + W + wt + 9, f"{rgap}", "#475569", lft=False, ex=ox + W)
-    dv(c, oy, oy + D, ox + W + wt + 21, f"SHAFT DEPTH {sd_mm} mm", "#0284c7", lft=False, ex=ox + W)
+    p_cad = {
+        "scheme": f"{'STEEL' if is_st else 'CONC'} {sw_mm}.{sd_mm}.{cw_mm}.{cd_mm}",
+        "client_en": str(d.get("client", "VIP CLIENT"))[:26],
+        "loc_en": str(d.get("location", "RIYADH - KSA"))[:24],
+        "mat_en": "STEEL STRUCTURE" if is_st else "REINFORCED CONCRETE",
+        "door_en": dlbl.upper(),
+        "car_rail_dim": "16-75-90 mm" if "90" in str(d["car_rail"]) else ("16-89-114 mm" if "114" in str(d["car_rail"]) else "9-62-75 mm"),
+        "cwt_rail_dim": "9-62-75 mm" if "75" in str(d["cwt_rail"]) else "16-75-90 mm",
+        "ref": f"{ref}-02",
+        "sw_mm": sw_mm, "sd_mm": sd_mm, "cw_mm": cw_mm, "cd_mm": cd_mm,
+        "dop_mm": dop_mm, "rough_w": rough_w, "car_cx": car_cx,
+        "rl_mm": rl_mm, "rr_mm": rr_mm, "car_dbg": car_dbg,
+        "bkt_l": bkt_l, "bkt_r": bkt_r, "jamb_l": jamb_l, "jamb_r": jamb_r,
+        "fgap": fgap, "rgap": rgap, "wtk": wtk,
+        "cwt_dbg": cwt_dbg, "cwt_top": cwt_top, "cwt_bot": cwt_bot, "gap_cwt": gap_cwt,
+        "is_st": is_st, "is_rr": is_rr, "is_rt": is_rt,
+        "is_tl": is_tl, "is_sm": is_sm, "is_180": is_180,
+        "oh_mm": oh_mm, "pit_mm": pit_mm, "stops": stops,
+    }
+    render_euf_cad_page(c, lw, lh, d, p_cad)
     c.showPage()
+    
+    
     c.setPageSize(A4)
     wm(c, w, h, fb)
     hf(c, w, h, fr, fb, 3, 3, "المقطع الرأسي وجدول تقطيع السكك والكونسولات", f"{ref}-03")
