@@ -463,3 +463,68 @@ def build_pdf_bytes(p: dict) -> bytes:
     c.setLineWidth(1.2)
     c.rect(vx, vy, vw, vh)
     tot_h = max(1, p["total_h"])
+    pit_h = (p["pit_mm"] / tot_h) * vh
+    oh_h = (p["oh_mm"] / tot_h) * vh
+    trv_h = vh - pit_h - oh_h
+
+    c.setFillColor(colors.HexColor("#e2e8f0"))
+    c.rect(vx, vy, vw, pit_h, fill=1, stroke=1)
+    c.setFillColor(colors.HexColor("#fef3c7"))
+    c.rect(vx, vy + pit_h + trv_h, vw, oh_h, fill=1, stroke=1)
+
+    c.setFillColor(colors.HexColor("#bae6fd"))
+    c.rect(vx + 35, vy + pit_h + 10, 75, 70, fill=1, stroke=1)
+    c.setFillColor(colors.HexColor("#0f172a"))
+    c.setFont("Helvetica-Bold", 7)
+    c.drawCentredString(vx + 72.5, vy + pit_h + 42, "CABIN")
+
+    c.setFillColor(colors.HexColor("#cbd5e1"))
+    c.rect(vx + 130, vy + pit_h + trv_h - 65, 22, 60, fill=1, stroke=1)
+
+    _dim_v(c, vy, vy + pit_h, vx - 14, f"PIT {p['pit_mm']}", "#dc2626", True)
+    _dim_v(c, vy + pit_h, vy + pit_h + trv_h, vx - 14, f"TRAVEL {p['travel_mm']}", "#0284c7", True)
+    _dim_v(c, vy + pit_h + trv_h, vy + vh, vx - 14, f"OH {p['oh_mm']}", "#1e3a8a", True)
+    _dim_v(c, vy, vy + vh, vx + vw + 14, f"TOTAL {p['total_h']} MM", "#0f172a", False)
+
+    rx, ry = 250, ph - 90
+    c.setFillColor(colors.HexColor("#1e3a8a"))
+    c.setFont(f_bld, 10.5)
+    c.drawRightString(pw - 32, ry, ar("كميات السكك والحبال والكونسولات"))
+    ry -= 18
+    bom_items = [
+        ("طول عمود السكة الكلي", f"{p['rail_total_len']} mm ({p['rail_bars_5m']} عود 5 متر لكل خط)"),
+        ("عدد مستويات الكونسولات", f"{p['bkt_levels']} مستوى (تباعد <= 2000 mm)"),
+        ("حبال الجر الفولاذية", f"{p['ropes_count']} حبال قطر {p['rope_dia']} (إجمالي {p['total_rope_m']} متر)"),
+        ("الكابل المرن (Travelling)", f"{p['trav_cable_m']} متر"),
+    ]
+    for lbl, val in bom_items:
+        c.setFillColor(colors.HexColor("#f8fafc"))
+        c.rect(rx, ry - 20, pw - rx - 32, 20, fill=1, stroke=1)
+        c.setFillColor(colors.HexColor("#0f172a"))
+        c.setFont(f_bld, 8.2)
+        c.drawRightString(pw - 38, ry - 14, ar(lbl))
+        c.setFont(f_reg, 8.2)
+        c.drawString(rx + 6, ry - 14, ar(val))
+        ry -= 20
+
+    ty_cut = 285
+    c.setFillColor(colors.HexColor("#1e3a8a"))
+    c.setFont(f_bld, 11)
+    c.drawRightString(pw - 32, ty_cut, ar("جدول تقطيع ألواح الكابينة للمصنع (Factory Sheet Metal Cut-List)"))
+    ty_cut -= 18
+    for item in p["cut_list"]:
+        if item["qty"] <= 0:
+            continue
+        c.setFillColor(colors.HexColor("#f1f5f9"))
+        c.rect(32, ty_cut - 20, pw - 64, 20, fill=1, stroke=1)
+        c.setFillColor(colors.HexColor("#0f172a"))
+        c.setFont(f_bld, 8.5)
+        c.drawRightString(pw - 38, ty_cut - 14, ar(item["part"]))
+        c.drawCentredString(pw / 2.0 - 20, ty_cut - 14, f"QTY: {item['qty']}")
+        c.drawString(40, ty_cut - 14, item["dim"])
+        ty_cut -= 20
+
+    c.showPage()
+    c.save()
+    return buf.getvalue()
+    
