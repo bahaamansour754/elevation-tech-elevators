@@ -6,6 +6,7 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
 from section_drawer import draw_watermark, draw_vertical_section_page
+from arabic_helper import draw_bilingual
 
 C_BLK = colors.HexColor("#0f172a")
 C_GRY = colors.HexColor("#475569")
@@ -13,51 +14,40 @@ C_LGT = colors.HexColor("#94a3b8")
 C_RED = colors.HexColor("#dc2626")
 C_BLU = colors.HexColor("#1d4ed8")
 
-def _draw_rail_assembly(c, rx, ry, wall_x, is_left=True):
-    """True T-Rail Profile + Clip Box + Slotted Bracket + Wall Plate with Anchor Bolts"""
+def _draw_rail_assembly(c, rx: float, ry: float, wall_x: float, is_left: bool = True):
+    """Mechanical T-Rail + Rail Clips + Wall L-Bracket + Concrete Anchor Bolts (No Cabin Clash)"""
     c.saveState()
-    s_dir = -1.0 if is_left else 1.0
-    # 1. Wall Base Plate & Anchor Bolts
-    c.setFillColor(colors.white)
+    d = 1.0 if is_left else -1.0
+    # 1. Wall Baseplate & Expansion Anchor Bolts on Concrete Face
+    c.setFillColor(C_BLU)
     c.setStrokeColor(C_BLK)
-    c.setLineWidth(0.65)
-    px = wall_x if is_left else wall_x - 2.2
-    c.rect(px, ry - 9.0, 2.2, 18.0, fill=1, stroke=1)
-    for by in (ry - 6.0, ry + 6.0):
-        c.line(px - 2.0 * s_dir, by, px + 3.5 * s_dir, by)
+    c.setLineWidth(0.6)
+    c.rect(wall_x - (1.5 if is_left else 0.0), ry - 6.5, 1.5, 13.0, fill=1, stroke=1)
+    for by in (ry - 4.5, ry + 4.5):
+        c.line(wall_x, by, wall_x - 3.5 * d, by)
 
-    # 2. Slotted Bracket Arm
-    b_start = wall_x + (2.2 if is_left else -2.2)
-    b_end = rx - (5.5 if is_left else -5.5)
-    if abs(b_end - b_start) > 1.5:
-        bx1, bx2 = min(b_start, b_end), max(b_start, b_end)
-        c.rect(bx1, ry - 3.6, bx2 - bx1, 7.2, fill=1, stroke=1)
-        c.line(bx1 + 2.0, ry, bx2 - 2.0, ry)
+    # 2. L-Bracket Arm from Wall Face to Back of Rail Base
+    base_back_x = rx - 3.5 * d
+    arm_len = abs(base_back_x - wall_x)
+    if arm_len > 1.0:
+        c.setFillColor(colors.HexColor("#dbeafe"))
+        c.setStrokeColor(C_BLU)
+        c.setLineWidth(0.55)
+        c.rect(min(wall_x, base_back_x), ry - 2.2, arm_len, 4.4, fill=1, stroke=1)
 
-    # 3. Rail Clip Box / Fishplate Assembly
-    cx_box = rx - (5.5 if is_left else 1.5)
-    c.setFillColor(colors.white)
-    c.rect(cx_box, ry - 6.5, 7.0, 13.0, fill=1, stroke=1)
-    for cy_b in (ry - 4.2, ry + 4.2):
-        c.circle(cx_box + 3.5, cy_b, 0.85, fill=1, stroke=0)
+    # 3. Rail Clips holding Rail Base
+    c.setFillColor(C_RED)
+    c.rect(base_back_x - (0.8 if is_left else 0.0), ry - 5.2, 0.8, 2.0, fill=1, stroke=0)
+    c.rect(base_back_x - (0.8 if is_left else 0.0), ry + 3.2, 0.8, 2.0, fill=1, stroke=0)
 
-    # 4. True T-Rail Profile (Base B, Web, Head K)
-    c.translate(rx, ry)
-    c.rotate(-90 if is_left else 90)
+    # 4. Crisp T-Profile Guide Rail (Base + Blade pointing toward Cabin)
     c.setFillColor(C_BLK)
-    p = c.beginPath()
-    p.moveTo(-7.5, -2.5)
-    p.lineTo(7.5, -2.5)
-    p.lineTo(7.5, -0.8)
-    p.lineTo(2.2, 0.0)
-    p.lineTo(1.5, 10.5)
-    p.lineTo(-1.5, 10.5)
-    p.lineTo(-2.2, 0.0)
-    p.lineTo(-7.5, -0.8)
-    p.close()
-    c.drawPath(p, fill=1, stroke=1)
+    c.setStrokeColor(C_BLK)
+    c.setLineWidth(0.6)
+    c.rect(base_back_x - (0.0 if is_left else 1.6), ry - 4.8, 1.6, 9.6, fill=1, stroke=1)
+    tip_x = rx + 2.8 * d
+    c.rect(min(base_back_x, tip_x), ry - 0.9, abs(tip_x - base_back_x), 1.8, fill=1, stroke=1)
     c.restoreState()
-
 def _draw_t_icon(c, cx, cy, s=1.0):
     c.saveState()
     c.translate(cx, cy)
