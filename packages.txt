@@ -1,1 +1,3 @@
 fonts-dejavu-core
+fonts-amiri
+
