@@ -78,11 +78,9 @@ def _draw_hatch(c, x: float, y: float, w: float, h: float, is_brick: bool = Fals
         c.setFillColor(colors.HexColor("#475569"))
         for ix in range(int(x + 4), int(x + w - 2), 11):
             for iy in range(int(y + 4), int(y + h - 2), 11):
-                c.moveTo(ix, iy)
-                c.lineTo(ix + 2.2, iy + 1.2)
-                c.lineTo(ix + 1.0, iy + 2.6)
-                c.closePath()
-                c.fill()
+                c.line(ix, iy, ix + 2.2, iy + 1.2)
+                c.line(ix + 2.2, iy + 1.2, ix + 1.0, iy + 2.6)
+                c.line(ix + 1.0, iy + 2.6, ix, iy)
     c.restoreState()
 
 
