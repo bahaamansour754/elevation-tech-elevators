@@ -284,43 +284,97 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
         c.line(lx_lad, ry_l, lx_lad + 5, ry_l)
     c.restoreState()
 
-    # 5. Car Cabin parked at Top Landing + Roof Balustrade + MRL Machine
-    car_w_px = W_sec * 0.68
-    car_x1 = ox + 12.0
+    # 5. Car Cabin Flush with Top Landing + MRL Machine Bedplate + Pit Refuge Space
+    car_w_px = W_sec * 0.72
+    car_x1 = ox + 3.5
     car_y1 = y_fflt
-    car_h_px = max(door_h_px * 1.08, float(p["car_h"]) * sc_y)
+    car_h_px = max(door_h_px + 6.0, float(p["car_h"]) * sc_y)
     c.saveState()
+    # Car Cabin Body & Door Leaf
     c.setFillColor(colors.white)
     c.setStrokeColor(C_BLK)
     c.setLineWidth(1.0)
     c.rect(car_x1, car_y1, car_w_px, car_h_px, fill=1, stroke=1)
     c.rect(car_x1 + 2.5, car_y1 + 2.5, car_w_px - 5.0, car_h_px - 5.0, fill=0, stroke=1)
+    c.setFillColor(colors.HexColor("#f1f5f9"))
+    c.rect(car_x1, car_y1, 3.0, door_h_px, fill=1, stroke=1)
+    # Roof Balustrade (EN 81-20)
     c.setStrokeColor(C_BLU)
     c.setLineWidth(0.65)
-    c.rect(car_x1 + 6, car_y1 + car_h_px, car_w_px - 12, 14, fill=0, stroke=1)
-    cwt_h_px = 42.0
+    c.rect(car_x1 + 5, car_y1 + car_h_px, car_w_px - 10, 14, fill=0, stroke=1)
+
+    # Pit Refuge Space Box (EN 81-20 Cl. 5.2.5.8: 500x600x1000mm)
+    c.setStrokeColor(colors.HexColor("#15803d"))
+    c.setLineWidth(0.75)
+    c.setDash(3, 2)
+    ref_w = min(22.0, W_sec * 0.28)
+    ref_h = min(26.0, (y_ffl0 - oy_pit) * 0.65)
+    c.rect(ox + 13.0, oy_pit + 2.0, ref_w, ref_h, fill=0, stroke=1)
+    c.setDash()
+    c.setFillColor(colors.HexColor("#15803d"))
+    c.setFont("Helvetica-Bold", 4.0)
+    c.drawString(ox + 14.5, oy_pit + ref_h / 2.0, "REFUGE")
+
+    # Counterweight near Pit
+    cwt_h_px = 44.0
     c.setFillColor(colors.HexColor("#cbd5e1"))
     c.setStrokeColor(C_BLK)
     c.rect(rx_cwt - 4.0, oy_pit + 16, 8.0, cwt_h_px, fill=1, stroke=1)
+
+    # MRL Machine Bedplate Beam spanning Shaft Walls + Gearless Machine
+    y_beam = y_slab_bot - 18.0
+    c.setFillColor(colors.HexColor("#94a3b8"))
+    c.rect(ox - 4, y_beam, W_sec + 8, 4.5, fill=1, stroke=1)
     c.setFillColor(C_BLU)
-    c.rect(rx_car - 8, y_slab_bot - 22, 22, 14, fill=1, stroke=1)
+    c.rect(rx_car - 10, y_beam + 4.5, 24, 11, fill=1, stroke=1)
+    c.circle(rx_car + 2, y_beam + 10, 4.5, fill=1, stroke=1)
+
+    # Suspension Ropes (Solid for Car, Dashed Behind Car for CWT)
     c.setStrokeColor(C_RED)
     c.setLineWidth(0.55)
-    c.line(rx_car + 3, y_slab_bot - 22, rx_car + 3, car_y1 + car_h_px)
-    c.line(rx_cwt, y_slab_bot - 15, rx_cwt, oy_pit + 16 + cwt_h_px)
+    c.line(rx_car - 2, y_beam + 10, rx_car - 2, car_y1 + car_h_px)
+    c.line(rx_car + 6, y_beam + 10, rx_cwt, y_beam + 4.5)
+    c.setDash(3, 2)
+    c.line(rx_cwt, y_beam + 4.5, rx_cwt, oy_pit + 16 + cwt_h_px)
     c.restoreState()
 
-    # 6. Vertical Dimension Chains (Left & Right)
+    # 6. Vertical Dimension Chains (Left: Pit / Individual Floor-to-Floor / OH / Total)
     x_dl1 = ox - wt - 55
     x_dl2 = ox - wt - 70
     _dim_v_sec(c, oy_pit, y_ffl0, x_dl1, ox - wt, ox - wt - 45, f"PIT {p['pit_mm']}", True, C_RED)
-    _dim_v_sec(c, y_ffl0, y_fflt, x_dl1, ox - wt - 45, ox - wt - 45, f"TRAVEL {p['travel_mm']}", True, C_BLK)
+    fl_step_mm = int(round(trav / max(1, stops - 1)))
+    for st in range(stops - 1):
+        yf_a = y_ffl0 + (trav * sc_y) * (st / max(1, stops - 1))
+        yf_b = y_ffl0 + (trav * sc_y) * ((st + 1) / max(1, stops - 1))
+        _dim_v_sec(c, yf_a, yf_b, x_dl1, ox - wt - 45, ox - wt - 45, f"H{st+1}={fl_step_mm}", True, C_BLK)
     _dim_v_sec(c, y_fflt, y_slab_bot, x_dl1, ox - wt - 45, ox - wt, f"OH {p['oh_mm']}", True, C_BLU)
-    _dim_v_sec(c, oy_pit, y_slab_bot, x_dl2, ox - wt, ox - wt, f"TOTAL HEIGHT {int(tot_h)} MM", True, C_BLK)
+    _dim_v_sec(c, oy_pit, y_slab_bot, x_dl2, ox - wt, ox - wt, f"TOTAL {int(tot_h)} MM", True, C_BLK)
 
     x_dr1 = ox + W_sec + wt + 12
     _dim_v_sec(c, y_ffl0, y_ffl0 + door_h_px, x_dr1, ox - wt, ox - wt, f"DOOR H {p['dop_h']}", False, C_BLK)
     _dim_v_sec(c, car_y1, car_y1 + car_h_px, x_dr1, car_x1 + car_w_px, car_x1 + car_w_px, f"CAR H {p['car_h']}", False, C_RED)
     _dim_v_sec(c, car_y1 + car_h_px, y_slab_bot, x_dr1, car_x1 + car_w_px, ox + W_sec, f"REFUGE CLEAR", False, C_BLU)
     _dim_h_sec(c, ox, ox + W_sec, oy_pit - slab_t - 12, oy_pit - slab_t, oy_pit - slab_t, f"SHAFT DEPTH {p['sd_nom']}", False, C_BLK)
-  
+
+    # 7. Structural Reaction Loads Box for Civil Consultant (EN 81-20)
+    c.saveState()
+    rx_b, ry_b, rw_b, rh_b = ix + 6, iy + 6, 175, 44
+    c.setFillColor(colors.white)
+    c.setStrokeColor(C_BLK)
+    c.setLineWidth(0.6)
+    c.rect(rx_b, ry_b, rw_b, rh_b, fill=1, stroke=1)
+    c.setFillColor(C_RED)
+    c.setFont("Helvetica-Bold", 5.0)
+    c.drawString(rx_b + 4, ry_b + rh_b - 7.5, "STRUCTURAL PIT REACTION LOADS (EN 81-20):")
+    c.setFillColor(C_BLK)
+    c.setFont("Helvetica", 4.6)
+    load_kg = float(p.get("load_kg", 630))
+    r1_kn = round((load_kg * 2.2 * 9.81) / 1000.0, 1)
+    r2_kn = round((load_kg * 1.5 * 9.81) / 1000.0, 1)
+    p1_kn = round((load_kg * 3.8 * 9.81) / 1000.0, 1)
+    c.drawString(rx_b + 4, ry_b + rh_b - 14.5, f"• CAR GUIDE RAIL LOAD (R1): {r1_kn} kN (EACH RAIL)")
+    c.drawString(rx_b + 4, ry_b + rh_b - 20.5, f"• CWT GUIDE RAIL LOAD (R2): {r2_kn} kN (EACH RAIL)")
+    c.drawString(rx_b + 4, ry_b + rh_b - 26.5, f"• CAR BUFFER IMPACT (P1): {p1_kn} kN | CWT BUFFER: {round(p1_kn*0.65, 1)} kN")
+    c.drawString(rx_b + 4, ry_b + rh_b - 32.5, "• OVERHEAD HOOK TEST LOAD: 20.0 kN (2000 KG STATIC)")
+    c.restoreState()
+    
