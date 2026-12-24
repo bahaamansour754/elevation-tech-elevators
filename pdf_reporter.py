@@ -242,7 +242,7 @@ def _draw_cad_page(c, lw, lh, p):
     c.setFont("Helvetica", 5.2)
     c.drawCentredString(tx + tb_w / 2.0, ty + 8.0, "Riyadh - Saudi Arabia | EN 81-20 / SBC 1101")
     c.drawCentredString(tx + tb_w / 2.0, ty + 2.5, "Technical Office & Manufacturing Department")
-cad_x, cad_y = ix + 6, iy + 6
+    cad_x, cad_y = ix + 6, iy + 6
     cad_w, cad_h = tx - cad_x - 8, ih - 12
     sw, sd = float(p["sw_nom"]), float(p["sd_nom"])
     sc = min((cad_w - 130.0) / max(1.0, sw), (cad_h - 115.0) / max(1.0, sd))
