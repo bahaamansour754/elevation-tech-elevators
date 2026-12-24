@@ -17,19 +17,20 @@ def ensure_arabic_font() -> str:
     global _FONT_READY
     if _FONT_READY:
         return AR_FONT_NAME
-    font_path = "Amiri-Regular.ttf"
-    if not os.path.exists(font_path):
-        try:
-            url = "https://gstatic.com"
-            urllib.request.urlretrieve(url, font_path)
-        except Exception:
-            return "Helvetica"
-    try:
-        pdfmetrics.registerFont(TTFont(AR_FONT_NAME, font_path))
-        _FONT_READY = True
-        return AR_FONT_NAME
-    except Exception:
-        return "Helvetica"
+    candidates = [
+        "/usr/share/fonts/truetype/amiri/Amiri-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+    ]
+    for fp in candidates:
+        if os.path.exists(fp):
+            try:
+                pdfmetrics.registerFont(TTFont(AR_FONT_NAME, fp))
+                _FONT_READY = True
+                return AR_FONT_NAME
+            except Exception:
+                continue
+    return "Helvetica"
 
 def ar(text: str) -> str:
     s = str(text or "")
