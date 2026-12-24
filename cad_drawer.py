@@ -129,7 +129,7 @@ def cell(y_top, h_row, lbl, val="", split_x=None, lbl2="", val2=""):
             c.setFillColor(colors.HexColor("#334155"))
             c.setFont("Helvetica", 5.2)
             c.drawString(mx + 4, y_top - 7.5, lbl2)
-            if val2 != "":
+        if val2 != "":
                 c.setFillColor(colors.HexColor("#0f172a"))
                 c.setFont("Helvetica-Bold", 6.8)
                 c.drawString(mx + 4, y_top - 17.5, str(val2))
@@ -187,9 +187,9 @@ def cell(y_top, h_row, lbl, val="", split_x=None, lbl2="", val2=""):
             logo_h = y - (ty + 78)
             c.line(tx, ty + 78, tx + tw, ty + 78)
             lg = "elevation logo.jpeg" if os.path.exists("elevation logo.jpeg") else ("logo.png" if os.path.exists("logo.png") else None)
-            if lg and logo_h > 30:
+        if lg and logo_h > 30:
                 c.drawImage(lg, tx + tw / 2.0 - 26, ty + 78 + (logo_h - 36) / 2.0, width=52, height=36, preserveAspectRatio=True, mask="auto")
-            else:
+        else:
                 c.setFillColor(colors.HexColor("#1e3a8a"))
                 c.setFont("Helvetica-Bold", 13)
                 c.drawCentredString(tx + tw / 2.0, ty + 78 + logo_h / 2.0 - 4, "ELEVATION TECH")
@@ -207,7 +207,7 @@ def cell(y_top, h_row, lbl, val="", split_x=None, lbl2="", val2=""):
             c.drawCentredString(tx + tw / 2.0, ty + 9, "Riyadh - Saudi Arabia | ISO 8100-1 / EN 81-20")
             c.drawCentredString(tx + tw / 2.0, ty + 2.5, "Engineering & Installations Department")
             c.restoreState()
-            def render_euf_cad_page(c, lw, lh, d, p):
+def render_euf_cad_page(c, lw, lh, d, p):
             ix, iy, iw, ih = draw_cad_grid_border(c, lw, lh, p["scheme"])
             tb_w = 185
             tb_x = ix + iw - tb_w - 6
