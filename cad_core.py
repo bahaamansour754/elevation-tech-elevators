@@ -551,3 +551,20 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.save()
     return buf.getvalue()
     
+def render_cad_sheet_dxf(p: dict) -> bytes:
+    doc = ezdxf.new("R2010")
+    msp = doc.modelspace()
+    sw = float(p.get("sw_net") or p.get("sw_nom") or 1800)
+    sd = float(p.get("sd_net") or p.get("sd_nom") or 1800)
+    cw = float(p.get("car_w") or 1100)
+    cd = float(p.get("car_d") or 1200)
+    wt = 200.0
+    msp.add_lwpolyline([(0, 0), (sw, 0), (sw, sd), (0, sd), (0, 0)], dxfattribs={"color": 7})
+    msp.add_lwpolyline([(-wt, -wt), (sw + wt, -wt), (sw + wt, sd + wt), (-wt, sd + wt), (-wt, -wt)], dxfattribs={"color": 8})
+    cx = (sw - cw) / 2.0
+    cy = 150.0
+    msp.add_lwpolyline([(cx, cy), (cx + cw, cy), (cx + cw, cy + cd), (cx, cy + cd), (cx, cy)], dxfattribs={"color": 1})
+    out = io.StringIO()
+    doc.write(out)
+    return out.getvalue().encode("utf-8")
+    
