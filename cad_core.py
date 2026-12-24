@@ -313,8 +313,9 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
 
     sw_net = float(p.get("sw_net") or p.get("sw_nom") or 1800)
     sd_net = float(p.get("sd_net") or p.get("sd_nom") or 1800)
-    cwt_rear_eff = bool(p.get("cwt_rear_eff", True)) and (not is_180)
     is_180 = bool(p.get("is_180", False))
+    cwt_rear_eff = bool(p.get("cwt_rear_eff", True)) and (not is_180)
+    
     is_90 = bool(p.get("is_90", False))
     side_door_right = bool(p.get("side_door_right", True))
 
