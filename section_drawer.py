@@ -281,14 +281,15 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     c.setFillColor(C_RED)
     c.rect(rx_car - 4, oy_pit, 8, 12, fill=1, stroke=1)
     c.rect(rx_cwt - 3.5, oy_pit, 7, 10, fill=1, stroke=1)
-    # Pit Ladder
-    lx_lad = ox + 4.0
+    # Pit Ladder (Scaled 1100mm above FFL1 on Inner Wall)
+    lx_lad = ox + 2.5
+    y_lad_top = y_ffl0 + max(8.0, 1100.0 * sc_y)
     c.setStrokeColor(C_BLU)
-    c.setLineWidth(0.8)
-    c.line(lx_lad, oy_pit, lx_lad, y_ffl0 + 22)
-    c.line(lx_lad + 4.5, oy_pit, lx_lad + 4.5, y_ffl0 + 22)
-    for ry_l in range(int(oy_pit + 6), int(y_ffl0 + 20), 7):
-        c.line(lx_lad, ry_l, lx_lad + 4.5, ry_l)
+    c.setLineWidth(0.75)
+    c.line(lx_lad, oy_pit, lx_lad, y_lad_top)
+    c.line(lx_lad + 3.2, oy_pit, lx_lad + 3.2, y_lad_top)
+    for ry_l in range(int(oy_pit + 5), int(y_lad_top - 2), 6):
+        c.line(lx_lad, ry_l, lx_lad + 3.2, ry_l)
     # Pit Refuge Space (EN 81-20)
     c.setStrokeColor(colors.HexColor("#15803d"))
     c.setLineWidth(0.75)
