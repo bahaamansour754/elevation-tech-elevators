@@ -315,6 +315,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     cdp = p["car_outer_d"] * sc
     # Snap Car Front Wall flush against Car Door (Eliminate artificial neck gap)
     door_stack_h = 6.5 + 2.4 + 7.5  # Landing Door + 35mm Clearance + Car Door
+    cy1 = oy + door_stack_h
     if p["is_180"]:
         cdp = (oy + D - door_stack_h) - cy1
     is_90 = bool(p.get("is_90"))
