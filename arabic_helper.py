@@ -20,7 +20,7 @@ def ensure_arabic_font() -> str:
     font_path = "Amiri-Regular.ttf"
     if not os.path.exists(font_path):
         try:
-            url = "https://github.com"
+            url = "https://gstatic.com"
             urllib.request.urlretrieve(url, font_path)
         except Exception:
             return "Helvetica"
