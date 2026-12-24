@@ -205,7 +205,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     y -= 18
     tb_row(y, 19, "DATE", datetime.now().strftime("%d/%m/%Y"), 0.36, "PROJECT NAME", str(p["project"])[:24])
     y -= 19
-    tb_row(y, 18, "SHAFT", f"{p['sw_nom']} x {p['sd_nom']} mm ({p['entrance_cfg']})")
+    tb_row(y, 18, "SHAFT", f"{p['sw_nom']} x {p['sd_nom']} mm (NET {p['sw_net']} x {p['sd_net']})")
     y -= 18
     tb_row(y, 18, "ROPING", p["drive_sys"])
     y -= 18
