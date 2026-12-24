@@ -135,7 +135,10 @@ def draw_watermark(c, w, h, f_bold):
 def draw_clean_signatures(c, w, y_base, f_reg, f_bold, client_name):
     c.saveState(); c.setStrokeColor(colors.HexColor("#94a3b8")); c.setLineWidth(0.7); c.setFillColor(colors.HexColor("#1e3a8a")); c.setFont(f_bold, 8.8); c.drawCentredString(145, y_base+52, ar("اعتماد المالك / المقاول العام")); c.setFillColor(colors.HexColor("#334155")); c.setFont(f_reg, 8.0); c.drawCentredString(145, y_base+38, ar(f"المشروع / العميل: {client_name}")); c.line(55, y_base+14, 235, y_base+14); c.setFillColor(colors.HexColor("#64748b")); c.setFont(f_reg, 7.5); c.drawCentredString(145, y_base+2, ar("التوقيع والختم والتاريخ")); c.setFillColor(colors.HexColor("#1e3a8a")); c.setFont(f_bold, 8.8); c.drawCentredString(w-145, y_base+52, ar("إعداد واعتماد الهندسة والتركيبات")); c.setFillColor(colors.HexColor("#0f172a")); c.setFont(f_bold, 8.2); c.drawCentredString(w-145, y_base+38, ar("م. بهاء منصور — مدير الهندسة والتركيبات")); c.line(w-235, y_base+14, w-55, y_base+14); c.setFillColor(colors.HexColor("#0284c7")); c.setFont(f_reg, 7.5); c.drawCentredString(w-145, y_base+2, ar("شركة إيليفيشن تك • الرياض KSA")); c.restoreState()
     
-
+def dim_v(c, y1, y2, x, txt, col="#0f172a", left=True, fs=5.2, ext_x=None):
+    if abs(y2 - y1) < 2: return
+    c.saveState(); c.setStrokeColor(colors.HexColor("#94a3b8") if ext_x else colors.HexColor(col)); c.setLineWidth(0.3); (c.line(ext_x, y1, x + (-2 if left else 2), y1), c.line(ext_x, y2, x + (-2 if left else 2), y2)) if ext_x else None; c.setStrokeColor(colors.HexColor(col)); c.setFillColor(colors.HexColor(col)); c.setLineWidth(0.55); c.line(x, y1, x, y2); c.line(x - 2.5, y1, x + 2.5, y1); c.line(x - 2.5, y2, x + 2.5, y2); c.translate(x + (-3.5 if left else 6.8), (y1 + y2) / 2); c.rotate(90); c.setFont("Helvetica-Bold", fs); c.drawCentredString(0, 0, str(txt)); c.restoreState()
+    
 def build_shop_drawing_pdf(d):
     buf = io.BytesIO()
     f_reg, f_bold = register_arabic_font()
