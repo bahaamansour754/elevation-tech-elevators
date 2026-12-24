@@ -388,32 +388,16 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     run_gap = max(3.5, 30.0 * sc)
     cwp = (float(p.get("car_w") or 1100) + 70.0) * sc
     cdp = (float(p.get("car_d") or 1200) + 70.0) * sc
+    if is_180:
+        cdp = max(cdp, D - 2.0 * (run_gap + 5.5))
     cx1 = max(ox + 16.0, min(ox + W - cwp - 16.0, dx1 + dw / 2.0 - cwp / 2.0))
     if not cwt_rear_eff and not is_90:
-        cwt_zone = (float(p.get("cwt_thick") or 120) + 175.0) * sc
+        cwt_zone = (float(p.get("cwt_thick") or 120) + 230.0) * sc
         if p.get("is_cwt_right"):
             cx1 = max(ox + 16.0, ox + (W - cwt_zone - cwp) / 2.0)
         else:
             cx1 = min(ox + W - cwp - 16.0, ox + cwt_zone + (W - cwt_zone - cwp) / 2.0)
     cy1 = oy + run_gap + 5.5
-
-    c.setFillColor(colors.white)
-    c.setStrokeColor(C_BLK)
-    c.setLineWidth(1.0)
-    c.rect(cx1, cy1, cwp, cdp, fill=1, stroke=1)
-    c.setLineWidth(0.55)
-    c.rect(cx1 + 3.0, cy1 + 3.0, cwp - 6.0, cdp - 6.0, fill=0, stroke=1)
-    _draw_door_assembly(c, dx1, oy + run_gap, dw, is_ctr, is_lo, pnls, is_car=True)
-    if is_180:
-        _draw_door_assembly(c, dx1, cy1 + cdp, dw, is_ctr, is_lo, pnls, is_car=True)
-
-    cly = cy1 + cdp / 2.0
-    c.setStrokeColor(C_RED)
-    c.setLineWidth(0.35)
-    c.setDash(4, 2)
-    c.line(ox - wt - 4, cly, ox + W + wt + 4, cly)
-    c.line(cx1 + cwp / 2.0, oy - wt - 4, cx1 + cwp / 2.0, oy + D + wt + 4)
-    c.setDash()
 
     # Car Sling Channel & Guide Rails (Combined C-Bracket Bypassing Side CWT)
     ry_1 = cy1 + cdp * 0.25
