@@ -311,9 +311,14 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
 
     # Car & Rail Coordinates (Smart 90° Rucksack Layout)
     cx1 = ox + p["car_x1"] * sc
-    cy1 = oy + p["car_y1"] * sc
     cwp = p["car_outer_w"] * sc
     cdp = p["car_outer_d"] * sc
+    # Snap Car Front Wall flush against Car Door (Eliminate artificial neck gap)
+    door_stack_h = 6.5 + 2.4 + 7.5  # Landing Door + 35mm Clearance + Car Door
+    cy1 = oy + door_stack_h
+    if p["is_180"]:
+        cdp = (oy + D - door_stack_h) - cy1
+    cly = cy1 + cdp / 2.0
     clx = ox + p["car_cx"] * sc
     cly = oy + p["car_cy"] * sc
     rlx = ox + p["rl_x"] * sc
