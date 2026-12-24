@@ -202,11 +202,11 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     vx, vy = ix + 10, iy + 10
     vw, vh = tx - vx - 12, ih - 20
 
-    sc_y = (vh - 78.0) / max(1.0, tot_h)
+    sc_y = (vh - 94.0) / max(1.0, tot_h)
     sc_x = min(0.115, (vw - 175.0) / max(1.0, sd))
     W_sec = sd * sc_x
     ox = vx + (vw - W_sec) / 2.0 - 10.0
-    oy_pit = vy + 52.0
+    oy_pit = vy + 68.0
     wt = 14.0
     slab_t = 12.0
 
