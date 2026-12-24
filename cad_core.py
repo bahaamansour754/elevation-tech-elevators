@@ -402,9 +402,9 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     # Car Sling Channel & Guide Rails (Combined C-Bracket Bypassing Side CWT)
     ry_1 = cy1 + cdp * 0.25
     ry_2 = cy1 + cdp * 0.75
+    rl_draw = cx1 - 6.5
+    rr_draw = cx1 + cwp + 6.5
     if not is_90:
-        rl_draw = cx1 - 6.5
-        rr_draw = cx1 + cwp + 6.5
         c.saveState()
         c.setStrokeColor(C_BLU)
         c.setLineWidth(0.75)
