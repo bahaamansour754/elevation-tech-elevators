@@ -59,7 +59,7 @@ with st.sidebar:
     c_d1, c_d2 = st.columns(2)
     door_w = c_d1.number_input("عرض الباب", 650, 2000, 900, 50)
     door_h = c_d2.number_input("ارتفاع الباب", 1900, 2500, 2050, 50)
-    entrance_cfg = st.selectbox("المداخل", ["Single (Front)", "Through 180° (متقابلين)"])
+    entrance_cfg = st.selectbox("المداخل", ["Single (Front)", "Through 180° (متقابلين)", "Adjacent 90° (متجاورين)"])
 
     cwt_pos = st.selectbox("موقع الثقل", ["Left", "Right", "Rear"])
     load_kg = st.selectbox("الحمولة (KG)", [320, 400, 450, 630, 800, 1000, 1250, 1600], index=3)
