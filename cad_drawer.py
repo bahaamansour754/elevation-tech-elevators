@@ -205,7 +205,6 @@ def draw_euf_title_block(c, tx, ty, tw, th, d, p):
     c.drawCentredString(tx + tw / 2.0, ty + 9, "Riyadh - Saudi Arabia | ISO 8100-1 / EN 81-20")
     c.drawCentredString(tx + tw / 2.0, ty + 2.5, "Engineering & Installations Department")
     c.restoreState()
-    
 def render_euf_cad_page(c, lw, lh, d, p):
             ix, iy, iw, ih = draw_cad_grid_border(c, lw, lh, p["scheme"])
             tb_w = 185
