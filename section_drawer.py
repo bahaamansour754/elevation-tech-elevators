@@ -203,7 +203,7 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     sc_x = min(0.11, (vw - 170.0) / max(1.0, sd))
     W_sec = sd * sc_x
     ox = vx + (vw - W_sec) / 2.0 - 15.0
-    oy_pit = vy + 32.0
+    oy_pit = vy + 46.0
     wt = 14.0
     slab_t = 12.0
 
@@ -313,7 +313,7 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     c.setDash()
     c.setFillColor(colors.HexColor("#15803d"))
     c.setFont("Helvetica-Bold", 4.0)
-    c.drawString(ox + 14.5, oy_pit + ref_h / 2.0, "REFUGE")
+    c.drawString(ox + 8.0, oy_pit + ref_h / 2.0, "REFUGE")
 
     # Counterweight near Pit
     cwt_h_px = 44.0
