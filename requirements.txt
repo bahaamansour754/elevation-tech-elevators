@@ -1,4 +1,5 @@
 streamlit
 reportlab
+ezdxf
 arabic-reshaper
 python-bidi
