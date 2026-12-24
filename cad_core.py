@@ -528,6 +528,26 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     x_r2 = ox + W + wt + 23
     if is_90 and side_door_right:
         _dim_v(c, oy, dy_s, x_r1, ox + W + wt, ox + W + wt, f"{int(round((dy_s - oy) / sc))}", False, C_BLK)
+        _dim_v(c, dy_s, dy_s + dopp, x_r1, ox + W + wt, ox + W + wt, f"SIDE DOOR {p['dop_w']}", False, C_RED)
+        _dim_v(c, dy_s + dopp, oy + D, x_r1, ox + W + wt, ox + W + wt, f"{int(round((oy + D - dy_s - dopp) / sc))}", False, C_BLK)
+    else:
+        _dim_v(c, oy, cy1, x_r1, ox + W, cx1 + cwp, f"{p['fgap']}", False, C_BLK)
+        _dim_v(c, cy1, cy1 + cdp, x_r1, cx1 + cwp, cx1 + cwp, f"{p['car_outer_d']}", False, C_BLK)
+        _dim_v(c, cy1 + cdp, oy + D, x_r1, cx1 + cwp, ox + W, f"{p['rgap']}", False, C_BLK)
+    _dim_v(c, oy, oy + D, x_r2, ox + W, ox + W, f"SHAFT DEPTH {p['sd_nom']}", False, C_BLK)
+
+    # Left Dimension Chain (CWT OR 90° Rucksack Rail Spacing)
+    x_l1 = ox - wt - 10
+    x_l2 = ox - wt - 23
+    if is_90 and side_door_right:
+        _dim_v(c, oy, ry_1, x_l1, ox, rx_safe, f"{int(round((ry_1 - oy) / sc))}", True, C_BLK)
+        _dim_v(c, ry_1, ry_2, x_l1, rx_safe, rx_safe, f"CAR DBG {int(round((ry_2 - ry_1) / sc))}", True, C_BLU)
+        _dim_v(c, ry_2, oy + D, x_l1, rx_safe, ox, f"{int(round((oy + D - ry_2) / sc))}", True, C_BLK)
+    elif not cwt_rear_eff:
+        _dim_v(c, oy, cwy1, x_l1, ox, cwx1, f"{int(round(p['cwt_y1']))}", True, C_BLK)
+        _dim_v(c, cwy1, cwy2, x_l1, cwx1, cwx1, f"{p['cwt_dbg']}", True, C_BLK)
+        _dim_v(c, cwy2, oy + D, x_l1, cwx1, ox, f"{int(round(p['sd_nom'] - p['cwt_y2']))}", True, C_BLK)
+        _dim_v(c, cwy1, cwy2, x_l2, cwx1, cwx1, f"CW DBG {p['cwt_dbg']}", True, C_BLU)
     c.showPage()
     c.save()
     return buf.getvalue()
