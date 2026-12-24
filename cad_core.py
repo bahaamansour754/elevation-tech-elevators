@@ -274,8 +274,8 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     sc = min((cad_w - 140.0) / max(1.0, sw), (cad_h - 120.0) / max(1.0, sd))
     W, D = sw * sc, sd * sc
     ox = cad_x + (cad_w - W) / 2.0 + 14.0
-    oy = cad_y + (cad_h - D) / 2.0
-    draw_watermark(c, ox + W / 2.0, oy + D / 2.0)
+    oy = cad_y + (cad_h - D) / 2.0 + 20.0
+    
     wt = 11.0 if p["is_steel"] else 15.0
 
     # Shaft Walls + Concrete Hatch
@@ -389,14 +389,21 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.line(ox - wt - 10, cly, ox + W + wt + 10, cly)
     c.restoreState()
 
-    # Full Rail Assemblies
+    # Car Sling Channel & Full Car Guide Rail Assemblies
     ry_1 = cy1 + cdp * 0.25
     ry_2 = cy1 + cdp * 0.75
     if not is_90:
-        _draw_rail_assembly(c, rlx, cly, ox, is_left=True)
-        _draw_rail_assembly(c, rrx, cly, ox + W, is_left=False)
+        rl_draw = cx1 - 8.5
+        rr_draw = cx1 + cwp + 8.5
+        c.saveState()
+        c.setStrokeColor(C_BLU)
+        c.setLineWidth(0.75)
+        c.rect(rl_draw, cly - 4.0, rr_draw - rl_draw, 8.0, fill=0, stroke=1)
+        c.restoreState()
+        _draw_rail_assembly(c, rl_draw, cly, ox, is_left=True)
+        _draw_rail_assembly(c, rr_draw, cly, ox + W, is_left=False)
     else:
-        rx_safe = rlx if side_door_right else rrx
+        rx_safe = (cx1 - 8.5) if side_door_right else (cx1 + cwp + 8.5)
         wall_safe = ox if side_door_right else (ox + W)
         _draw_rail_assembly(c, rx_safe, ry_1, wall_safe, is_left=side_door_right)
         _draw_rail_assembly(c, rx_safe, ry_2, wall_safe, is_left=side_door_right)
@@ -635,10 +642,18 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.restoreState()
     # Plumb Line & CWT Rail Center Dimensions for Field Technician
     if cwt_rear_eff:
-        _dim_v(c, cwcy, oy + D, cwx2 + 12.0, cwx2, oy + D, f"CWT RAIL PLUMB {int(round((oy + D - cwcy) / sc))}", False, C_RED, fs=4.6)
+        cwt_r_x1 = cwx1 - 2.0
+        cwt_r_x2 = cwx2 + 2.0
+        _dim_v(c, cwcy, oy + D, cwt_r_x2 + 12.0, cwt_r_x2, oy + D, f"CWT RAIL Y={int(round((oy + D - cwcy) / sc))}", False, C_RED, fs=4.5)
+        _dim_h(c, ox, cwt_r_x1, cwcy - 10.0, ox, cwcy, f"CWT X1={int(round((cwt_r_x1 - ox) / sc))}", False, C_RED, fs=4.5)
     else:
         w_cwt_ref = ox if not p.get("is_cwt_right") else (ox + W)
-        _dim_h(c, min(w_cwt_ref, cwcx), max(w_cwt_ref, cwcx), cwy2 + 10.0, w_cwt_ref, cwy2, f"CWT RAIL {int(round(abs(cwcx - w_cwt_ref) / sc))}", True, C_RED, fs=4.6)
+        _dim_h(c, min(w_cwt_ref, cwcx), max(w_cwt_ref, cwcx), cwy2 + 10.0, w_cwt_ref, cwy2, f"CWT RAIL X={int(round(abs(cwcx - w_cwt_ref) / sc))}", True, C_RED, fs=4.5)
+
+    c.saveState()
+    c.setFillAlpha(0.24)
+    draw_watermark(c, ox + W / 2.0, oy + D / 2.0)
+    c.restoreState()
 
     draw_vertical_section_page(c, p, lw, lh)
     
