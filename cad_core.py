@@ -7,15 +7,59 @@ from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
 
 C_BLK = colors.HexColor("#0f172a")
-C_GRY = colors.HexColor("#64748b")
+C_GRY = colors.HexColor("#475569")
 C_LGT = colors.HexColor("#94a3b8")
 C_RED = colors.HexColor("#dc2626")
-C_BLU = colors.HexColor("#1e3a8a")
+C_BLU = colors.HexColor("#1d4ed8")
 
-def _t_rail(c, cx, cy, s=1.0, ang=0):
+def _draw_rail_assembly(c, rx, ry, wall_x, is_left=True):
+    """True T-Rail Profile + Clip Box + Slotted Bracket + Wall Plate with Anchor Bolts"""
+    c.saveState()
+    s_dir = -1.0 if is_left else 1.0
+    # 1. Wall Base Plate & Anchor Bolts
+    c.setFillColor(colors.white)
+    c.setStrokeColor(C_BLK)
+    c.setLineWidth(0.65)
+    px = wall_x if is_left else wall_x - 2.2
+    c.rect(px, ry - 9.0, 2.2, 18.0, fill=1, stroke=1)
+    for by in (ry - 6.0, ry + 6.0):
+        c.line(px - 2.0 * s_dir, by, px + 3.5 * s_dir, by)
+
+    # 2. Slotted Bracket Arm
+    b_start = wall_x + (2.2 if is_left else -2.2)
+    b_end = rx - (5.5 if is_left else -5.5)
+    if abs(b_end - b_start) > 1.5:
+        bx1, bx2 = min(b_start, b_end), max(b_start, b_end)
+        c.rect(bx1, ry - 3.6, bx2 - bx1, 7.2, fill=1, stroke=1)
+        c.line(bx1 + 2.0, ry, bx2 - 2.0, ry)
+
+    # 3. Rail Clip Box / Fishplate Assembly
+    cx_box = rx - (5.5 if is_left else 1.5)
+    c.setFillColor(colors.white)
+    c.rect(cx_box, ry - 6.5, 7.0, 13.0, fill=1, stroke=1)
+    for cy_b in (ry - 4.2, ry + 4.2):
+        c.circle(cx_box + 3.5, cy_b, 0.85, fill=1, stroke=0)
+
+    # 4. True T-Rail Profile (Base B, Web, Head K)
+    c.translate(rx, ry)
+    c.rotate(-90 if is_left else 90)
+    c.setFillColor(C_BLK)
+    p = c.beginPath()
+    p.moveTo(-7.5, -2.5)
+    p.lineTo(7.5, -2.5)
+    p.lineTo(7.5, -0.8)
+    p.lineTo(2.2, 0.0)
+    p.lineTo(1.5, 10.5)
+    p.lineTo(-1.5, 10.5)
+    p.lineTo(-2.2, 0.0)
+    p.lineTo(-7.5, -0.8)
+    p.close()
+    c.drawPath(p, fill=1, stroke=1)
+    c.restoreState()
+
+def _draw_t_icon(c, cx, cy, s=1.0):
     c.saveState()
     c.translate(cx, cy)
-    c.rotate(ang)
     c.scale(s, s)
     c.setFillColor(C_BLK)
     c.setStrokeColor(C_BLK)
@@ -24,59 +68,59 @@ def _t_rail(c, cx, cy, s=1.0, ang=0):
     p.moveTo(-7.5, 0)
     p.lineTo(7.5, 0)
     p.lineTo(7.5, 2.0)
-    p.lineTo(1.5, 2.5)
+    p.lineTo(2.0, 2.6)
     p.lineTo(1.5, 13.0)
     p.lineTo(-1.5, 13.0)
-    p.lineTo(-1.5, 2.5)
+    p.lineTo(-2.0, 2.6)
     p.lineTo(-7.5, 2.0)
     p.close()
     c.drawPath(p, fill=1, stroke=1)
     c.restoreState()
 
-def _dim_h(c, x1, x2, y_dim, y_ext1, y_ext2, label, above=True, col=C_RED, fs=5.4):
+def _dim_h(c, x1, x2, y_dim, y_ext1, y_ext2, label, above=True, col=C_BLK, fs=5.1):
     if abs(x2 - x1) < 1.2:
         return
     c.saveState()
     c.setStrokeColor(col)
     c.setFillColor(col)
-    c.setLineWidth(0.42)
+    c.setLineWidth(0.4)
     sd = 1.0 if above else -1.0
-    c.line(x1, y_ext1, x1, y_dim + 3.2 * sd)
-    c.line(x2, y_ext2, x2, y_dim + 3.2 * sd)
+    c.line(x1, y_ext1, x1, y_dim + 3.0 * sd)
+    c.line(x2, y_ext2, x2, y_dim + 3.0 * sd)
     c.line(x1, y_dim, x2, y_dim)
     for px in (x1, x2):
-        c.line(px - 1.6, y_dim - 1.6, px + 1.6, y_dim + 1.6)
+        c.line(px - 1.5, y_dim - 1.5, px + 1.5, y_dim + 1.5)
     c.setFont("Helvetica-Bold", fs)
     tw = c.stringWidth(label, "Helvetica-Bold", fs)
     mx = (x1 + x2) / 2.0
-    ty = y_dim + 2.2 if above else y_dim - fs - 1.4
+    ty = y_dim + 1.8 if above else y_dim - fs - 1.2
     c.setFillColor(colors.white)
-    c.rect(mx - tw / 2.0 - 1.2, ty - 0.6, tw + 2.4, fs + 1.2, fill=1, stroke=0)
+    c.rect(mx - tw / 2.0 - 1.2, ty - 0.5, tw + 2.4, fs + 1.0, fill=1, stroke=0)
     c.setFillColor(col)
     c.drawCentredString(mx, ty, label)
     c.restoreState()
 
-def _dim_v(c, y1, y2, x_dim, x_ext1, x_ext2, label, left=True, col=C_RED, fs=5.4):
+def _dim_v(c, y1, y2, x_dim, x_ext1, x_ext2, label, left=True, col=C_BLK, fs=5.1):
     if abs(y2 - y1) < 1.2:
         return
     c.saveState()
     c.setStrokeColor(col)
     c.setFillColor(col)
-    c.setLineWidth(0.42)
+    c.setLineWidth(0.4)
     sd = -1.0 if left else 1.0
-    c.line(x_ext1, y1, x_dim + 3.2 * sd, y1)
-    c.line(x_ext2, y2, x_dim + 3.2 * sd, y2)
+    c.line(x_ext1, y1, x_dim + 3.0 * sd, y1)
+    c.line(x_ext2, y2, x_dim + 3.0 * sd, y2)
     c.line(x_dim, y1, x_dim, y2)
     for py in (y1, y2):
-        c.line(x_dim - 1.6, py - 1.6, x_dim + 1.6, py + 1.6)
+        c.line(x_dim - 1.5, py - 1.5, x_dim + 1.5, py + 1.5)
     c.saveState()
     my = (y1 + y2) / 2.0
-    c.translate(x_dim + (-2.6 if left else 5.8), my)
+    c.translate(x_dim + (-2.4 if left else 5.3), my)
     c.rotate(90)
     c.setFont("Helvetica-Bold", fs)
     tw = c.stringWidth(label, "Helvetica-Bold", fs)
     c.setFillColor(colors.white)
-    c.rect(-tw / 2.0 - 1.2, -0.6, tw + 2.4, fs + 1.2, fill=1, stroke=0)
+    c.rect(-tw / 2.0 - 1.2, -0.5, tw + 2.4, fs + 1.0, fill=1, stroke=0)
     c.setFillColor(col)
     c.drawCentredString(0, 0, label)
     c.restoreState()
@@ -87,7 +131,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     lw, lh = landscape(A4)
     c = canvas.Canvas(buf, pagesize=(lw, lh))
 
-    # 1. Outer Frame & Grid (A-G / 1-5)
+    # 1. Outer Grid Frame (A-G / 1-5)
     m, gw = 14, 12
     ix, iy, iw, ih = m + gw, m + gw + 8, lw - 2 * (m + gw), lh - 2 * (m + gw) - 8
     c.setStrokeColor(C_BLK)
@@ -118,12 +162,12 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.drawCentredString(m + gw / 2.0, gy + rh_g / 2.0 - 2.2, rch)
         c.drawCentredString(ix + iw + gw / 2.0, gy + rh_g / 2.0 - 2.2, rch)
 
-    c.setFont("Helvetica", 4.6)
+    c.setFont("Helvetica", 4.5)
     c.setFillColor(C_GRY)
     c.drawString(m, m - 1, "THIS DRAWING AND DESIGN IS THE PROPERTY OF ELEVATION TECH ELEVATORS CO. MUST NOT BE COPIED WITHOUT WRITTEN PERMISSION.")
     c.drawRightString(lw - m, m - 1, f"FILE: {p['ref_no']}{p['rev']}{p['sw_nom']}x{p['sd_nom']}.DWG | SCALE 1:20 (MM)")
 
-    # 2. Title Block (Pure CAD Grid)
+    # 2. Right Title Block
     tb_w = 186
     tx, ty, th = ix + iw - tb_w - 4, iy + 4, ih - 8
     c.setFillColor(colors.white)
@@ -140,8 +184,8 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.drawString(tx + 4, y_top - 6.8, l1)
         if v1 != "":
             c.setFillColor(C_BLK)
-            c.setFont("Helvetica-Bold", 6.3)
-            c.drawString(tx + 4, y_top - 15.6, str(v1))
+            c.setFont("Helvetica-Bold", 6.2)
+            c.drawString(tx + 4, y_top - 15.5, str(v1))
         if sp:
             mx = tx + tb_w * sp
             c.line(mx, y_top, mx, y_top - h_r)
@@ -150,8 +194,8 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
             c.drawString(mx + 4, y_top - 6.8, l2)
             if v2 != "":
                 c.setFillColor(C_BLK)
-                c.setFont("Helvetica-Bold", 6.3)
-                c.drawString(mx + 4, y_top - 15.6, str(v2))
+                c.setFont("Helvetica-Bold", 6.2)
+                c.drawString(mx + 4, y_top - 15.5, str(v2))
 
     y = ty + th
     scheme = f"{'STEEL' if p['is_steel'] else 'CONC'} {p['sw_nom']}.{p['sd_nom']}.{p['cw']}.{p['cd']}"
@@ -161,11 +205,11 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     y -= 18
     tb_row(y, 19, "DATE", datetime.now().strftime("%d/%m/%Y"), 0.36, "PROJECT NAME", str(p["project"])[:24])
     y -= 19
-    tb_row(y, 18, "SHAFT", f"{p['sw_nom']} x {p['sd_nom']} mm (NET {p['sw_net']} x {p['sd_net']})")
+    tb_row(y, 18, "SHAFT", f"{p['sw_nom']} x {p['sd_nom']} mm ({p['entrance_cfg']})")
     y -= 18
     tb_row(y, 18, "ROPING", p["drive_sys"])
     y -= 18
-    tb_row(y, 18, "CAR FRAME", f"CENTER SLING (DBG {p['car_dbg']} mm)")
+    tb_row(y, 18, "CAR FRAME", f"CENTER SLING (CAR DBG {p['car_dbg']} mm)")
     y -= 18
     tb_row(y, 18, "DOOR TYPE", f"{p['door_type']} ({p['open_dir']})")
     y -= 18
@@ -187,9 +231,9 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.setFont("Helvetica-Bold", 5.8)
     c.drawString(tx + 4, y - 35.5, p["car_rail_spec"])
     c.drawString(mx1 + 4, y - 35.5, p["cwt_rail_spec"])
-    _t_rail(c, tx + (mx1 - tx) / 2.0, y - 24, 1.0, 0)
-    _t_rail(c, mx1 + (mx2 - mx1) / 2.0, y - 24, 0.88, 0)
-    _t_rail(c, mx2 + (tx + tb_w - mx2) / 2.0, y - 23, 1.2, 0)
+    _draw_t_icon(c, tx + (mx1 - tx) / 2.0, y - 24, 1.0)
+    _draw_t_icon(c, mx1 + (mx2 - mx1) / 2.0, y - 24, 0.88)
+    _draw_t_icon(c, mx2 + (tx + tb_w - mx2) / 2.0, y - 23, 1.2)
     c.setFont("Helvetica", 4.5)
     c.drawCentredString(mx2 + (tx + tb_w - mx2) / 2.0, y - 35.5, "B - H - K")
     y -= rh
@@ -222,17 +266,17 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.setFont("Helvetica", 4.9)
     c.drawCentredString(tx + tb_w / 2.0, ty + 8.5, "Riyadh - Saudi Arabia | EN 81-20 / SBC 1101")
     c.drawCentredString(tx + tb_w / 2.0, ty + 2.5, "Technical Office & Manufacturing Department")
-    # 3. Left CAD Viewport (Pure Black/Red/Grey Engineering Lineweights)
+    # 3. Left CAD Viewport (All Mechanical Assemblies & Full Dimensions)
     cad_x, cad_y = ix + 6, iy + 6
     cad_w, cad_h = tx - cad_x - 8, ih - 12
     sw, sd = float(p["sw_nom"]), float(p["sd_nom"])
-    sc = min((cad_w - 135.0) / max(1.0, sw), (cad_h - 115.0) / max(1.0, sd))
+    sc = min((cad_w - 140.0) / max(1.0, sw), (cad_h - 120.0) / max(1.0, sd))
     W, D = sw * sc, sd * sc
-    ox = cad_x + (cad_w - W) / 2.0 + 12.0
+    ox = cad_x + (cad_w - W) / 2.0 + 14.0
     oy = cad_y + (cad_h - D) / 2.0
     wt = 11.0 if p["is_steel"] else 15.0
 
-    # Shaft Walls (Double Line + Architectural Concrete Hatch)
+    # Shaft Walls + Concrete Hatch
     c.saveState()
     c.setFillColor(colors.white)
     c.setStrokeColor(C_BLK)
@@ -244,26 +288,28 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
             for sy in (oy - wt, oy + D):
                 c.rect(sx, sy, wt, wt, fill=1, stroke=1)
     else:
-        c.setStrokeColor(C_LGT)
-        c.setFillColor(C_LGT)
-        c.setLineWidth(0.35)
-        for gx in range(int(ox - wt + 6), int(ox + W + wt - 6), 18):
-            for gy in (oy - wt + 4, oy + D + 4):
-                c.line(gx, gy, gx + 4.0, gy + 4.5)
-                c.line(gx + 4.0, gy + 4.5, gx + 6.0, gy + 1.5)
-                c.line(gx + 6.0, gy + 1.5, gx, gy)
-                c.circle(gx + 10, gy + 4.5, 0.45, fill=1, stroke=0)
-        for gy in range(int(oy + 6), int(oy + D - 6), 18):
-            for gx in (ox - wt + 4, ox + W + 4):
-                c.line(gx, gy, gx + 4.0, gy + 4.5)
-                c.line(gx + 4.0, gy + 4.5, gx + 6.0, gy + 1.5)
-                c.line(gx + 6.0, gy + 1.5, gx, gy)
+        c.setStrokeColor(C_BLU)
+        c.setFillColor(C_BLU)
+        c.setLineWidth(0.4)
+        for gx in range(int(ox - wt + 12), int(ox + W + wt - 12), 34):
+            for gy in (oy - wt + 4.5, oy + D + 4.5):
+                c.line(gx, gy, gx + 4.5, gy + 5.0)
+                c.line(gx + 4.5, gy + 5.0, gx + 6.5, gy + 1.5)
+                c.line(gx + 6.5, gy + 1.5, gx, gy)
+                c.circle(gx + 16, gy + 4.0, 0.5, fill=1, stroke=0)
+        for gy in range(int(oy + 12), int(oy + D - 12), 34):
+            for gx in (ox - wt + 4.5, ox + W + 4.5):
+                c.line(gx, gy, gx + 4.5, gy + 5.0)
+                c.line(gx + 4.5, gy + 5.0, gx + 6.5, gy + 1.5)
+                c.line(gx + 6.5, gy + 1.5, gx, gy)
+                c.circle(gx + 5.0, gy + 16, 0.5, fill=1, stroke=0)
     c.setFillColor(colors.white)
+    c.setStrokeColor(C_BLK)
     c.setLineWidth(1.1)
     c.rect(ox, oy, W, D, fill=1, stroke=1)
     c.restoreState()
 
-    # Car Body, Sling, Guide Shoes & Centerlines
+    # Car Body, Bolted Sling, Guide Shoes & Pulleys
     cx1 = ox + p["car_x1"] * sc
     cy1 = oy + p["car_y1"] * sc
     cwp = p["car_outer_w"] * sc
@@ -274,53 +320,52 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     rrx = ox + p["rr_x"] * sc
 
     c.saveState()
-    # Car Sling U-Channel spanning rail to rail
     c.setFillColor(colors.white)
     c.setStrokeColor(C_BLK)
     c.setLineWidth(0.75)
-    c.rect(rlx - 4.0, cly - 5.5, (rrx - rlx) + 8.0, 11.0, fill=1, stroke=1)
-    c.line(rlx - 4.0, cly - 2.8, rrx + 4.0, cly - 2.8)
-    c.line(rlx - 4.0, cly + 2.8, rrx + 4.0, cly + 2.8)
+    c.rect(rlx - 5.0, cly - 7.0, (rrx - rlx) + 10.0, 14.0, fill=1, stroke=1)
+    c.line(rlx - 5.0, cly - 4.0, rrx + 5.0, cly - 4.0)
+    c.line(rlx - 5.0, cly + 4.0, rrx + 5.0, cly + 4.0)
+    for bx in range(int(rlx + 12), int(rrx - 10), 16):
+        c.circle(bx, cly - 5.5, 0.7, fill=0, stroke=1)
+        c.circle(bx, cly + 5.5, 0.7, fill=0, stroke=1)
 
-    # Guide Shoes wrapping Car Rails
+    # Car Guide Shoes wrapping T-Rails
     c.setFillColor(colors.white)
-    c.rect(rlx - 4.5, cly - 7.5, 9.0, 15.0, fill=1, stroke=1)
-    c.rect(rrx - 4.5, cly - 7.5, 9.0, 15.0, fill=1, stroke=1)
+    c.rect(rlx - 5.5, cly - 9.5, 11.0, 19.0, fill=1, stroke=1)
+    c.rect(rrx - 5.5, cly - 9.5, 11.0, 19.0, fill=1, stroke=1)
 
-    # Car Cabin Walls (Double Line) + Rear Handrail
+    # Car Walls + Rear Handrail
     c.setFillColor(colors.white)
-    c.setLineWidth(1.1)
+    c.setLineWidth(1.15)
     c.rect(cx1, cy1, cwp, cdp, fill=1, stroke=1)
     c.setLineWidth(0.55)
     c.rect(cx1 + 3.2, cy1 + 3.2, cwp - 6.4, cdp - 6.4, fill=0, stroke=1)
     c.line(cx1 + 10, cy1 + cdp - 6.0, cx1 + cwp - 10, cy1 + cdp - 6.0)
 
-    # Pulley & Red Centerlines
-    c.setStrokeColor(C_GRY)
+    # Pulleys & Centerlines
+    c.setStrokeColor(C_BLU)
     c.setLineWidth(0.55)
-    c.circle(clx, cly, 10.0, fill=0, stroke=1)
-    c.circle(clx, cly, 7.5, fill=0, stroke=1)
-    c.setStrokeColor(C_RED)
+    c.circle(clx - 6.0, cly, 9.0, fill=0, stroke=1)
+    c.circle(clx + 6.0, cly, 9.0, fill=0, stroke=1)
+    c.setStrokeColor(C_GRY)
     c.setLineWidth(0.4)
-    c.setDash(5, 3)
+    c.setDash(6, 3)
     c.line(clx, oy - wt - 10, clx, oy + D + wt + 10)
     c.line(ox - wt - 10, cly, ox + W + wt + 10, cly)
     c.restoreState()
 
-    # Car Rail Brackets & T-Rails
-    c.setFillColor(colors.white)
-    c.setStrokeColor(C_BLK)
-    c.setLineWidth(0.6)
-    c.rect(ox, cly - 3.0, max(2.0, rlx - ox - 3.0), 6.0, fill=1, stroke=1)
-    c.rect(rrx + 3.0, cly - 3.0, max(2.0, (ox + W) - (rrx + 3.0)), 6.0, fill=1, stroke=1)
-    _t_rail(c, rlx - 3.0, cly, 0.85, -90)
-    _t_rail(c, rrx + 3.0, cly, 0.85, 90)
+    # Full Car Rail Assemblies (T-Rail + Clip Box + Slotted Bracket + Wall Plate)
+    _draw_rail_assembly(c, rlx, cly, ox, is_left=True)
+    _draw_rail_assembly(c, rrx, cly, ox + W, is_left=False)
 
-    # Counterweight Assembly (Frame + Fillers + Guide Shoes + Rails + Ropes)
+    # Counterweight Assembly + Brackets + Ropes
     cwx1 = ox + p["cwt_x1"] * sc
     cwx2 = ox + p["cwt_x2"] * sc
     cwy1 = oy + p["cwt_y1"] * sc
     cwy2 = oy + p["cwt_y2"] * sc
+    cwcx = (cwx1 + cwx2) / 2.0
+    cwcy = (cwy1 + cwy2) / 2.0
     c.saveState()
     c.setFillColor(colors.white)
     c.setStrokeColor(C_BLK)
@@ -329,29 +374,29 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.setLineWidth(0.45)
     c.rect(cwx1 + 1.8, cwy1 + 1.8, (cwx2 - cwx1) - 3.6, (cwy2 - cwy1) - 3.6, fill=0, stroke=1)
     if p["is_cwt_rear"]:
-        cwcy = (cwy1 + cwy2) / 2.0
-        for k in range(1, 7):
-            fx = cwx1 + (cwx2 - cwx1) * (k / 7.0)
+        for k in range(1, 8):
+            fx = cwx1 + (cwx2 - cwx1) * (k / 8.0)
             c.line(fx, cwy1 + 1.8, fx, cwy2 - 1.8)
-        _t_rail(c, cwx1 - 3.0, cwcy, 0.72, -90)
-        _t_rail(c, cwx2 + 3.0, cwcy, 0.72, 90)
+        c.rect(cwx1 - 4.0, cwcy - 4.5, 8.0, 9.0, fill=1, stroke=1)
+        c.rect(cwx2 - 4.0, cwcy - 4.5, 8.0, 9.0, fill=1, stroke=1)
     else:
-        cwcx = (cwx1 + cwx2) / 2.0
-        for k in range(1, 7):
-            fy = cwy1 + (cwy2 - cwy1) * (k / 7.0)
+        for k in range(1, 8):
+            fy = cwy1 + (cwy2 - cwy1) * (k / 8.0)
             c.line(cwx1 + 1.8, fy, cwx2 - 1.8, fy)
-        c.rect(cwcx - 4.0, cwy1 - 4.0, 8.0, 8.0, fill=1, stroke=1)
-        c.rect(cwcx - 4.0, cwy2 - 4.0, 8.0, 8.0, fill=1, stroke=1)
-        _t_rail(c, cwcx, cwy1 - 3.0, 0.72, 0)
-        _t_rail(c, cwcx, cwy2 + 3.0, 0.72, 180)
+        c.rect(cwcx - 4.5, cwy1 - 4.0, 9.0, 8.0, fill=1, stroke=1)
+        c.rect(cwcx - 4.5, cwy2 - 4.0, 9.0, 8.0, fill=1, stroke=1)
+        # CWT Wall Brackets
+        w_side = ox if not p.get("is_cwt_right") else (ox + W)
+        for by_r in (cwy1 - 4.0, cwy2 + 4.0):
+            c.rect(min(w_side, cwcx), by_r - 2.0, abs(cwcx - w_side), 4.0, fill=1, stroke=1)
         c.setStrokeColor(C_RED)
         c.setLineWidth(0.5)
         c.line(cwcx, cly - 1.5, clx, cly - 1.5)
         c.line(cwcx, cly + 1.5, clx, cly + 1.5)
     c.restoreState()
 
-    # Pure CAD Door Assembly (Sills + Leaves + Operator)
-    def draw_cad_door(yw_base, is_top=False):
+    # Doors (Front, Through 180°, Adjacent 90°)
+    def draw_h_door(yw_base, is_top=False):
         dx = ox + p["door_x1"] * sc
         dopp = p["dop_w"] * sc
         yw = yw_base if is_top else yw_base - wt
@@ -361,57 +406,78 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.setLineWidth(0.75)
         c.line(dx, yw, dx, yw + wt)
         c.line(dx + dopp, yw, dx + dopp, yw + wt)
-        # Landing Sill & Leaves
+        c.rect(dx - 4.5, yw, 4.5, wt, fill=1, stroke=1)
+        c.rect(dx + dopp, yw, 4.5, wt, fill=1, stroke=1)
         yld = (yw_base + 0.8) if is_top else (yw_base - 5.2)
         c.rect(dx, yld, dopp, 4.4, fill=1, stroke=1)
         c.line(dx, yld + 2.2, dx + dopp, yld + 2.2)
         if not p["is_telescopic"] and not p["is_semiauto"]:
             c.line(dx + dopp / 2.0, yld, dx + dopp / 2.0, yld + 4.4)
-        # Car Door & Operator Header
         ycd = (cy1 + cdp + 0.8) if is_top else (cy1 - 5.5)
         pl = (dopp * 0.1) if p["is_telescopic"] else (dopp * 0.25)
         pr = (dopp * 0.45) if p["is_telescopic"] else (dopp * 0.25)
         c.rect(dx - pl, ycd, dopp + pl + pr, 4.7, fill=1, stroke=1)
         c.line(dx - pl, ycd + 2.35, dx + dopp + pr, ycd + 2.35)
 
-    draw_cad_door(oy, False)
+    draw_h_door(oy, False)
     if p["is_180"]:
-        draw_cad_door(oy + D, True)
+        draw_h_door(oy + D, True)
+    if p.get("is_90"):
+        side_x = ox if p.get("is_cwt_right") else (ox + W - wt)
+        dy_s = cy1 + (cdp - p["dop_w"] * sc) / 2.0
+        dopp_s = p["dop_w"] * sc
+        c.setFillColor(colors.white)
+        c.rect(side_x, dy_s, wt, dopp_s, fill=1, stroke=0)
+        c.setStrokeColor(C_BLK)
+        c.line(side_x, dy_s, side_x + wt, dy_s)
+        c.line(side_x, dy_s + dopp_s, side_x + wt, dy_s + dopp_s)
+        c.rect(side_x + 2.0, dy_s, wt - 4.0, dopp_s, fill=1, stroke=1)
 
     # Inner Car Dimensions
     _dim_h(c, cx1 + 3.2, cx1 + cwp - 3.2, cy1 + cdp * 0.72, cy1 + cdp * 0.72, cy1 + cdp * 0.72, f"CW {p['cw']}", True, C_RED)
     _dim_v(c, cy1 + 3.2, cy1 + cdp - 3.2, cx1 + cwp * 0.78, cx1 + cwp * 0.78, cx1 + cwp * 0.78, f"CD {p['cd']}", False, C_RED)
 
-    # Top Dimension Chain (Extension lines anchored to exact points)
+    # Top Complete Dimension Chain (Wall + Brackets + CWT CL + CAR DBG)
     y_t1 = oy + D + wt + 10
     y_t2 = oy + D + wt + 23
-    _dim_h(c, ox, rlx, y_t1, oy + D, cly, f"{p['bkt_l']}", True, C_RED)
-    _dim_h(c, rlx, rrx, y_t1, cly, cly, f"CAR DBG {p['car_dbg']}", True, C_RED)
-    _dim_h(c, rrx, ox + W, y_t1, cly, oy + D, f"{p['bkt_r']}", True, C_RED)
+    wall_t = 150 if p["is_steel"] else 200
+    _dim_h(c, ox - wt, ox, y_t1, oy + D + wt, oy + D, f"{wall_t}", True, C_BLK)
+    if not p["is_cwt_rear"] and not p.get("is_cwt_right"):
+        _dim_h(c, ox, cwcx, y_t1, oy + D, cwy2, f"{int(round(p['cwt_cx']))}", True, C_BLK)
+        _dim_h(c, cwcx, rlx, y_t1, cwy2, cly, f"{int(round(p['rl_x'] - p['cwt_cx']))}", True, C_BLK)
+    else:
+        _dim_h(c, ox, rlx, y_t1, oy + D, cly, f"{p['bkt_l']}", True, C_BLK)
+    _dim_h(c, rlx, rrx, y_t1, cly, cly, f"CAR DBG {p['car_dbg']}", True, C_BLK)
+    _dim_h(c, rrx, ox + W, y_t1, cly, oy + D, f"{p['bkt_r']}", True, C_BLK)
+    _dim_h(c, ox + W, ox + W + wt, y_t1, oy + D, oy + D + wt, f"{wall_t}", True, C_BLK)
     _dim_h(c, ox, clx, y_t2, oy + D, cly, f"CAR CL {int(round(p['car_cx']))}", True, C_BLU)
 
-    # Bottom Dimension Chain (Anchored to Jambs & Door Opening)
+    # Bottom Complete Dimension Chain
     sxd = ox + p["door_x1"] * sc
     dopp = p["dop_w"] * sc
     y_b1 = oy - wt - 10
     y_b2 = oy - wt - 23
-    _dim_h(c, ox, sxd, y_b1, oy - wt, oy - wt, f"{p['jamb_l']}", False, C_RED)
-    _dim_h(c, sxd, sxd + dopp, y_b1, oy - wt, oy - wt, f"OPENING {p['dop_w']}", False, C_RED)
-    _dim_h(c, sxd + dopp, ox + W, y_b1, oy - wt, oy - wt, f"{p['jamb_r']}", False, C_RED)
-    _dim_h(c, ox, ox + W, y_b2, oy - wt, oy - wt, f"SHAFT WIDTH {p['sw_nom']}", False, C_BLU)
+    _dim_h(c, ox, sxd, y_b1, oy - wt, oy - wt, f"{p['jamb_l']}", False, C_BLK)
+    _dim_h(c, sxd, sxd + dopp, y_b1, oy - wt, oy - wt, f"OPENING {p['dop_w']}", False, C_BLK)
+    _dim_h(c, sxd + dopp, ox + W, y_b1, oy - wt, oy - wt, f"{p['jamb_r']}", False, C_BLK)
+    _dim_h(c, ox, ox + W, y_b2, oy - wt, oy - wt, f"SHAFT WIDTH {p['sw_nom']}", False, C_BLK)
 
-    # Right Dimension Chain (Anchored to Inner Wall & Car Outer Edges)
+    # Right Complete Dimension Chain
     x_r1 = ox + W + wt + 10
     x_r2 = ox + W + wt + 23
-    _dim_v(c, oy, cy1, x_r1, ox + W, cx1 + cwp, f"{p['fgap']}", False, C_RED)
-    _dim_v(c, cy1, cy1 + cdp, x_r1, cx1 + cwp, cx1 + cwp, f"{p['car_outer_d']}", False, C_RED)
-    _dim_v(c, cy1 + cdp, oy + D, x_r1, cx1 + cwp, ox + W, f"{p['rgap']}", False, C_RED)
-    _dim_v(c, oy, oy + D, x_r2, ox + W, ox + W, f"SHAFT DEPTH {p['sd_nom']}", False, C_BLU)
+    _dim_v(c, oy, cy1, x_r1, ox + W, cx1 + cwp, f"{p['fgap']}", False, C_BLK)
+    _dim_v(c, cy1, cy1 + cdp, x_r1, cx1 + cwp, cx1 + cwp, f"{p['car_outer_d']}", False, C_BLK)
+    _dim_v(c, cy1 + cdp, oy + D, x_r1, cx1 + cwp, ox + W, f"{p['rgap']}", False, C_BLK)
+    _dim_v(c, oy, oy + D, x_r2, ox + W, ox + W, f"SHAFT DEPTH {p['sd_nom']}", False, C_BLK)
 
-    # Left Dimension Chain (Anchored to CWT Rail Centers)
+    # Left Complete Dimension Chain (Front -> CWT Rail 1 -> CW DBG -> CWT Rail 2 -> Rear)
     if not p["is_cwt_rear"]:
         x_l1 = ox - wt - 10
-        _dim_v(c, cwy1, cwy2, x_l1, cwx1, cwx1, f"CW DBG {p['cwt_dbg']}", True, C_RED)
+        x_l2 = ox - wt - 23
+        _dim_v(c, oy, cwy1, x_l1, ox, cwx1, f"{int(round(p['cwt_y1']))}", True, C_BLK)
+        _dim_v(c, cwy1, cwy2, x_l1, cwx1, cwx1, f"{p['cwt_dbg']}", True, C_BLK)
+        _dim_v(c, cwy2, oy + D, x_l1, cwx1, ox, f"{int(round(p['sd_nom'] - p['cwt_y2']))}", True, C_BLK)
+        _dim_v(c, cwy1, cwy2, x_l2, cwx1, cwx1, f"CW DBG {p['cwt_dbg']}", True, C_BLU)
 
     c.showPage()
     c.save()
@@ -422,7 +488,8 @@ def render_cad_sheet_dxf(p: dict) -> bytes:
     doc.units = ezdxf.units.MM
     msp = doc.modelspace()
     for name, col in [("WALLS", 7), ("HATCH", 8), ("CAR", 7), ("RAILS", 7), ("CWT", 7), ("DOORS", 7), ("DIMS", 1), ("CENTER", 1)]:
-        if name not in doc.layers:
+
+       if name not in doc.layers:
             doc.layers.add(name, color=col)
     if "DIM_ET" not in doc.dimstyles:
         ds = doc.dimstyles.new("DIM_ET")
@@ -444,6 +511,21 @@ def render_cad_sheet_dxf(p: dict) -> bytes:
     clx, cly = float(p["car_cx"]), float(p["car_cy"])
     msp.add_lwpolyline([(cx1, cy1), (cx1 + cw_o, cy1), (cx1 + cw_o, cy1 + cd_o), (cx1, cy1 + cd_o)], close=True, dxfattribs={"layer": "CAR"})
     msp.add_lwpolyline([(cx1 + 35, cy1 + 35), (cx1 + cw_o - 35, cy1 + 35), (cx1 + cw_o - 35, cy1 + cd_o - 35), (cx1 + 35, cy1 + cd_o - 35)], close=True, dxfattribs={"layer": "CAR"})
+    msp.add_circle((clx - 120.0, cly), radius=100.0, dxfattribs={"layer": "CAR"})
+    msp.add_circle((clx + 120.0, cly), radius=100.0, dxfattribs={"layer": "CAR"})
+
+    rlx, rrx = float(p["rl_x"]), float(p["rr_x"])
+    msp.add_lwpolyline([(0, cly - 40), (rlx - 45, cly - 40), (rlx - 45, cly + 40), (0, cly + 40)], close=True, dxfattribs={"layer": "RAILS"})
+    msp.add_lwpolyline([(rrx + 45, cly - 40), (W, cly - 40), (W, cly + 40), (rrx + 45, cly + 40)], close=True, dxfattribs={"layer": "RAILS"})
+
+    cwx1, cwx2 = float(p["cwt_x1"]), float(p["cwt_x2"])
+    cwy1, cwy2 = float(p["cwt_y1"]), float(p["cwt_y2"])
+    msp.add_lwpolyline([(cwx1, cwy1), (cwx2, cwy1), (cwx2, cwy2), (cwx1, cwy2)], close=True, dxfattribs={"layer": "CWT"})
+
+    dx1, dop = float(p["door_x1"]), float(p["dop_w"])
+    msp.add_lwpolyline([(dx1, -wt), (dx1 + dop, -wt), (dx1 + dop, 0), (dx1, 0)], close=True, dxfattribs={"layer": "DOORS"})
+    msp.add_linear_dim(base=(W / 2.0, -wt - 280), p1=(0, -wt), p2=(W, -wt), dimstyle="DIM_ET", override={"dimtad": 1}, dxfattribs={"layer": "DIMS"}).render()
+    msp.add_linear_dim(base=(W / 2.0, D + wt + 220), p1=(rlx, cly), p2=(rrx, cly), dimstyle="DIM_ET", override={"dimtad": 1}, dxfattribs={"layer": "DIMS"}).render()
     msp.add_linear_dim(base=(W + wt + 280, D / 2.0), p1=(W, 0), p2=(W, D), angle=90, dimstyle="DIM_ET", override={"dimtad": 1}, dxfattribs={"layer": "DIMS"}).render()
 
     out = io.StringIO()
