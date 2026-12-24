@@ -1,6 +1,7 @@
 import os
 from datetime import datetime
 from reportlab.lib import colors
+from arabic_helper import draw_bilingual
 
 C_BLK = colors.HexColor("#0f172a")
 C_GRY = colors.HexColor("#475569")
@@ -8,7 +9,7 @@ C_RED = colors.HexColor("#dc2626")
 C_BLU = colors.HexColor("#1d4ed8")
 C_WTR = colors.HexColor("#e2e8f0")
 
-def _dim_v_sec(c, y1, y2, x_dim, x_ext1, x_ext2, label, left=True, col=C_BLK, fs=5.2):
+def _dim_v_sec(c, y1, y2, x_dim, x_ext1, x_ext2, label, left=True, col=C_BLK, fs=5.0):
     if abs(y2 - y1) < 1.2:
         return
     c.saveState()
@@ -34,7 +35,7 @@ def _dim_v_sec(c, y1, y2, x_dim, x_ext1, x_ext2, label, left=True, col=C_BLK, fs
     c.restoreState()
     c.restoreState()
 
-def _dim_h_sec(c, x1, x2, y_dim, y_ext1, y_ext2, label, above=True, col=C_BLK, fs=5.2):
+def _dim_h_sec(c, x1, x2, y_dim, y_ext1, y_ext2, label, above=True, col=C_BLK, fs=5.0):
     if abs(x2 - x1) < 1.2:
         return
     c.saveState()
@@ -63,14 +64,14 @@ def draw_watermark(c, cx, cy):
     c.translate(cx, cy)
     c.rotate(32)
     c.setFillColor(C_WTR)
-    c.setFont("Helvetica-Bold", 34)
+    c.setFont("Helvetica-Bold", 32)
     c.drawCentredString(0, 12, "ELEVATION TECH ELEVATORS")
-    c.setFont("Helvetica-Bold", 14)
+    c.setFont("Helvetica-Bold", 13)
     c.drawCentredString(0, -10, "APPROVED SHOP DRAWING - SBC 1101 / EN 81-20")
     c.restoreState()
 
 def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
-    """Page 2: Professional Vertical Shaft Section (Pit + Stops + Travel + Overhead + MRL Machine)"""
+    """Page 2: Dynamic Vertical Shaft Section (Auto-Updates with Stops, Pit, Travel, OH, OSG & Tension Weight)"""
     c.showPage()
     m, gw = 14, 12
     ix, iy, iw, ih = m + gw, m + gw + 8, lw - 2 * (m + gw), lh - 2 * (m + gw) - 8
@@ -106,7 +107,20 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     c.setFont("Helvetica", 4.5)
     c.setFillColor(C_GRY)
     c.drawString(m, m - 1, "VERTICAL SHAFT SECTION (SECTION B-B) | ELEVATION TECH ELEVATORS CO. - RIYADH, KSA")
-    c.drawRightString(lw - m, m - 1, f"FILE: {p['ref_no']}_{p['rev']}_SECTION.DWG | SBC 1101 / EN 81-20")
+    c.drawRightString(lw - m, m - 1, f"FILE: {p.get('ref_no', 'ET-2026')}_{p.get('rev', 'R0')}_SECTION.DWG | SBC 1101 / EN 81-20")
+
+    # Dynamic Parameter Extraction (Guaranteed Sync with UI Inputs)
+    stops = max(2, int(p.get("stops") or p.get("num_stops") or 4))
+    pit = float(p.get("pit_mm") or p.get("pit") or 1200)
+    trav = float(p.get("travel_mm") or p.get("travel") or ((stops - 1) * 3200))
+    oh = float(p.get("oh_mm") or p.get("overhead") or 3600)
+    tot_h = pit + trav + oh
+    sd = float(p.get("sd_nom") or p.get("shaft_d") or 1800)
+    dop_h = float(p.get("dop_h") or 2000)
+    dop_w = int(p.get("dop_w") or 800)
+    rough_w = int(p.get("rough_w") or (dop_w + 150))
+    rough_h = int(p.get("rough_h") or (int(dop_h) + 120))
+    car_h = float(p.get("car_h") or 2200)
 
     # Right Title Block (Sheet 02 / 02)
     tb_w = 186
@@ -125,8 +139,7 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
         c.drawString(tx + 4, y_t - 6.8, l1)
         if v1 != "":
             c.setFillColor(C_BLK)
-            c.setFont("Helvetica-Bold", 6.2)
-            c.drawString(tx + 4, y_t - 15.5, str(v1))
+            draw_bilingual(c, tx + 4, y_t - 15.5, str(v1), size=6.0, bold=True)
         if sp:
             mx = tx + tb_w * sp
             c.line(mx, y_t, mx, y_t - h_r)
@@ -135,50 +148,48 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
             c.drawString(mx + 4, y_t - 6.8, l2)
             if v2 != "":
                 c.setFillColor(C_BLK)
-                c.setFont("Helvetica-Bold", 6.2)
-                c.drawString(mx + 4, y_t - 15.5, str(v2))
+                draw_bilingual(c, mx + 4, y_t - 15.5, str(v2), size=6.0, bold=True)
 
     y = ty + th
     tb_r(y, 20, "DRAWING TITLE", "VERTICAL SHAFT SECTION (B-B)")
     y -= 20
-    tb_r(y, 18, "CUSTOMER", str(p["client"])[:34])
+    tb_r(y, 18, "CUSTOMER", str(p.get("client", ""))[:34])
     y -= 18
-    tb_r(y, 19, "DATE", datetime.now().strftime("%d/%m/%Y"), 0.36, "PROJECT NAME", str(p["project"])[:24])
+    tb_r(y, 19, "DATE", datetime.now().strftime("%d/%m/%Y"), 0.36, "PROJECT NAME", str(p.get("project", ""))[:24])
     y -= 19
-    tb_r(y, 18, "TOTAL SHAFT HEIGHT", f"{int(p['pit_mm'] + p['travel_mm'] + p['oh_mm'])} mm (PIT + TRAVEL + OH)")
+    tb_r(y, 18, "TOTAL SHAFT HEIGHT", f"{int(tot_h)} mm (PIT + TRAVEL + OH)")
     y -= 18
-    tb_r(y, 18, "PIT DEPTH (MIN)", f"{p['pit_mm']} mm (WITH BUFFERS & LADDER)")
+    tb_r(y, 18, "PIT DEPTH (MIN)", f"{int(pit)} mm (WITH BUFFERS & LADDER)")
     y -= 18
-    tb_r(y, 18, "TRAVEL / STOPS", f"{p['travel_mm']} mm / {p['stops']} STOPS")
+    tb_r(y, 18, "TRAVEL / STOPS", f"{int(trav)} mm / {stops} STOPS")
     y -= 18
-    tb_r(y, 18, "OVERHEAD (OH)", f"{p['oh_mm']} mm (TOP FLOOR TO SLAB)")
+    tb_r(y, 18, "OVERHEAD (OH)", f"{int(oh)} mm (TOP FLOOR TO SLAB)")
     y -= 18
-    tb_r(y, 18, "CLEAR DOOR / ROUGH", f"{p['dop_w']}x{p['dop_h']} / {p['rough_w']}x{p['rough_h']} mm")
+    tb_r(y, 18, "CLEAR DOOR / ROUGH", f"{dop_w}x{int(dop_h)} / {rough_w}x{rough_h} mm")
     y -= 18
     tb_r(y, 18, "LIFTING HOOK LOAD", "MIN. 2000 KG (CAST IN TOP SLAB)")
     y -= 18
 
-    # Hook & Pit Detail Diagram inside Title Block
     dh_box = y - (ty + 70)
     c.line(tx, ty + 70, tx + tb_w, ty + 70)
     c.setFillColor(C_BLU)
-    c.setFont("Helvetica-Bold", 6.0)
+    c.setFont("Helvetica-Bold", 5.8)
     c.drawString(tx + 6, y - 12, "TOP SLAB LIFTING HOOK & PIT DETAILS:")
     c.setFillColor(C_BLK)
-    c.setFont("Helvetica", 5.2)
-    c.drawString(tx + 6, y - 24, "• HOOK DIAMETER: Ø 25 MM STEEL BAR")
-    c.drawString(tx + 6, y - 34, "• PIT LADDER: GALVANIZED STEEL (1.5M ABOVE FFL)")
-    c.drawString(tx + 6, y - 44, "• BUFFERS: POLYURETHANE / HYDRAULIC (EN 81-20)")
-    c.drawString(tx + 6, y - 54, "• GUIDE RAIL BRACKET PITCH: MAX 2000 MM")
-    c.drawString(tx + 6, y - 64, "• TOP RAIL OVERRUN: MIN 150 MM ABOVE CAR SHOE")
+    c.setFont("Helvetica", 5.0)
+    c.drawString(tx + 6, y - 23, "• HOOK DIAMETER: Ø 25 MM STEEL BAR")
+    c.drawString(tx + 6, y - 33, "• PIT LADDER: GALVANIZED STEEL (1.5M ABOVE FFL)")
+    c.drawString(tx + 6, y - 43, "• OVERSPEED GOVERNOR + PIT TENSION PULLEY")
+    c.drawString(tx + 6, y - 53, "• GUIDE RAIL BRACKET PITCH: MAX 2000 MM")
+    c.drawString(tx + 6, y - 63, "• TOP RAIL OVERRUN: MIN 150 MM ABOVE CAR SHOE")
     lg = "elevation logo.jpeg" if os.path.exists("elevation logo.jpeg") else None
     if lg and dh_box > 95:
         c.drawImage(lg, tx + tb_w / 2.0 - 26, ty + 74, width=52, height=32, preserveAspectRatio=True, mask="auto")
 
     y = ty + 70
-    tb_r(y, 20, "Sheet No.", "02 / 02", 0.45, "Ref. Drg. No.", f"{p['ref_no']} ({p['rev']})")
+    tb_r(y, 20, "Sheet No.", "02 / 02", 0.45, "Ref. Drg. No.", f"{p.get('ref_no', 'ET-2026')} ({p.get('rev', 'R0')})")
     y -= 20
-    tb_r(y, 23, "Approved by", p["status_tag"], 0.48, "Designed by", "ENG. BAHAA MANSOUR")
+    tb_r(y, 23, "Approved by", p.get("status_tag", "FOR APPROVAL"), 0.48, "Designed by", "ENG. BAHAA MANSOUR")
     c.setFillColor(C_BLK)
     c.setFont("Helvetica-Bold", 7.0)
     c.drawCentredString(tx + tb_w / 2.0, ty + 16, "Elevation Tech Elevators Co.")
@@ -190,20 +201,12 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     # Left Viewport: Vertical Shaft Elevation
     vx, vy = ix + 10, iy + 10
     vw, vh = tx - vx - 12, ih - 20
-    draw_watermark(c, vx + vw / 2.0, vy + vh / 2.0)
 
-    pit = float(p["pit_mm"])
-    trav = float(p["travel_mm"])
-    oh = float(p["oh_mm"])
-    tot_h = pit + trav + oh
-    sd = float(p["sd_nom"])
-
-    # Vertical & Horizontal Scale
-    sc_y = (vh - 65.0) / max(1.0, tot_h)
-    sc_x = min(0.11, (vw - 170.0) / max(1.0, sd))
+    sc_y = (vh - 78.0) / max(1.0, tot_h)
+    sc_x = min(0.115, (vw - 175.0) / max(1.0, sd))
     W_sec = sd * sc_x
-    ox = vx + (vw - W_sec) / 2.0 - 15.0
-    oy_pit = vy + 46.0
+    ox = vx + (vw - W_sec) / 2.0 - 10.0
+    oy_pit = vy + 52.0
     wt = 14.0
     slab_t = 12.0
 
@@ -211,15 +214,13 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     y_fflt = y_ffl0 + trav * sc_y
     y_slab_bot = y_fflt + oh * sc_y
 
-    # 1. Concrete Shaft Envelope (Pit Slab, Walls, Top Slab)
+    # 1. Concrete Shaft Envelope
     c.saveState()
     c.setFillColor(colors.HexColor("#f1f5f9"))
     c.setStrokeColor(C_BLK)
     c.setLineWidth(1.1)
-    # Left Wall (Front Landing Wall) & Right Wall (Rear Wall)
     c.rect(ox - wt, oy_pit - slab_t, wt, (y_slab_bot - oy_pit) + 2 * slab_t, fill=1, stroke=1)
     c.rect(ox + W_sec, oy_pit - slab_t, wt, (y_slab_bot - oy_pit) + 2 * slab_t, fill=1, stroke=1)
-    # Pit Floor Slab & Top Roof Slab
     c.rect(ox - wt, oy_pit - slab_t, W_sec + 2 * wt, slab_t, fill=1, stroke=1)
     c.rect(ox - wt, y_slab_bot, W_sec + 2 * wt, slab_t, fill=1, stroke=1)
 
@@ -228,68 +229,92 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     c.setLineWidth(1.2)
     c.line(hk_x, y_slab_bot + 4, hk_x, y_slab_bot - 7)
     c.arc(hk_x - 4, y_slab_bot - 13, hk_x + 4, y_slab_bot - 5, 180, 270)
-    c.setFont("Helvetica-Bold", 4.8)
+    c.setFont("Helvetica-Bold", 4.6)
     c.setFillColor(C_RED)
     c.drawString(hk_x + 6, y_slab_bot - 10, "HOOK 2000 KG")
     c.restoreState()
 
-    # 2. Landing Floors, Door Openings & FFL Markers
-    stops = max(2, int(p["stops"]))
-    door_h_px = min(float(p["dop_h"]) * sc_y, (trav * sc_y) / max(1, stops - 1) * 0.72)
+    # 2. Dynamic Landing Floors, Concrete Lintels & Door Cutouts (Auto-Sync with stops)
+    fl_pitch_px = (trav * sc_y) / max(1, stops - 1)
+    door_h_px = min(dop_h * sc_y, fl_pitch_px * 0.74)
     for st in range(stops):
-        y_fl = y_ffl0 + (trav * sc_y) * (st / max(1, stops - 1))
+        y_fl = y_ffl0 + fl_pitch_px * st
         # Floor Slab outside Front Wall
-        c.setFillColor(colors.HexColor("#e2e8f0"))
+        c.setFillColor(colors.HexColor("#cbd5e1"))
         c.setStrokeColor(C_BLK)
-        c.setLineWidth(0.7)
+        c.setLineWidth(0.75)
         c.rect(ox - wt - 45, y_fl - 8, 45, 8, fill=1, stroke=1)
-        # Landing Door Cutout in Front Wall
+        # Landing Door Cutout in Front Wall + Concrete Lintel Header
         c.setFillColor(colors.white)
         c.rect(ox - wt - 0.5, y_fl, wt + 1.0, door_h_px, fill=1, stroke=0)
         c.setStrokeColor(C_BLK)
         c.rect(ox - wt + 2.0, y_fl, wt - 4.0, door_h_px, fill=1, stroke=1)
+        # Concrete Lintel Beam above Door
+        c.setFillColor(colors.HexColor("#94a3b8"))
+        c.rect(ox - wt, y_fl + door_h_px, wt, 5.0, fill=1, stroke=1)
         # FFL Label
         c.setFillColor(C_BLU)
         c.setFont("Helvetica-Bold", 4.8)
         c.drawRightString(ox - wt - 4, y_fl + 2.5, f"FFL {st + 1}")
-        if p["is_180"]:
+        if p.get("is_180"):
             c.setFillColor(colors.white)
             c.rect(ox + W_sec - 0.5, y_fl, wt + 1.0, door_h_px, fill=1, stroke=0)
             c.rect(ox + W_sec + 2.0, y_fl, wt - 4.0, door_h_px, fill=1, stroke=1)
+            c.setFillColor(colors.HexColor("#94a3b8"))
+            c.rect(ox + W_sec, y_fl + door_h_px, wt, 5.0, fill=1, stroke=1)
 
     # 3. Guide Rails (Car & CWT) + Brackets
-    rx_car = ox + W_sec * 0.45
-    rx_cwt = ox + W_sec - 12.0
+    rx_car = ox + W_sec * 0.46
+    rx_cwt = ox + W_sec - 11.0
     c.saveState()
     c.setStrokeColor(C_BLK)
     c.setLineWidth(1.4)
     c.line(rx_car, oy_pit, rx_car, y_slab_bot - 6)
     c.setLineWidth(0.9)
     c.line(rx_cwt, oy_pit, rx_cwt, y_slab_bot - 12)
-    for by in range(int(oy_pit + 20), int(y_slab_bot - 15), 45):
+    for by in range(int(oy_pit + 20), int(y_slab_bot - 15), 42):
         c.rect(rx_cwt, by - 1.5, (ox + W_sec) - rx_cwt, 3.0, fill=1, stroke=1)
     c.restoreState()
 
-    # 4. Pit Buffers + Pit Ladder
+    # 4. Pit Buffers + Pit Ladder + Pit Refuge Space + OSG Tension Pulley
     c.saveState()
     c.setFillColor(C_RED)
     c.rect(rx_car - 4, oy_pit, 8, 12, fill=1, stroke=1)
     c.rect(rx_cwt - 3.5, oy_pit, 7, 10, fill=1, stroke=1)
-    lx_lad = ox + 5.0
+    # Pit Ladder
+    lx_lad = ox + 4.0
     c.setStrokeColor(C_BLU)
     c.setLineWidth(0.8)
     c.line(lx_lad, oy_pit, lx_lad, y_ffl0 + 22)
-    c.line(lx_lad + 5, oy_pit, lx_lad + 5, y_ffl0 + 22)
+    c.line(lx_lad + 4.5, oy_pit, lx_lad + 4.5, y_ffl0 + 22)
     for ry_l in range(int(oy_pit + 6), int(y_ffl0 + 20), 7):
-        c.line(lx_lad, ry_l, lx_lad + 5, ry_l)
+        c.line(lx_lad, ry_l, lx_lad + 4.5, ry_l)
+    # Pit Refuge Space (EN 81-20)
+    c.setStrokeColor(colors.HexColor("#15803d"))
+    c.setLineWidth(0.75)
+    c.setDash(3, 2)
+    ref_w = min(20.0, W_sec * 0.24)
+    ref_h = min(24.0, (y_ffl0 - oy_pit) * 0.62)
+    c.rect(ox + 11.0, oy_pit + 2.0, ref_w, ref_h, fill=0, stroke=1)
+    c.setDash()
+    c.setFillColor(colors.HexColor("#15803d"))
+    c.setFont("Helvetica-Bold", 3.8)
+    c.drawString(ox + 12.0, oy_pit + ref_h / 2.0, "REFUGE")
+    # OSG Tension Weight in Pit
+    c.setFillColor(C_BLU)
+    c.circle(rx_car - 12, oy_pit + 12, 3.5, fill=1, stroke=1)
     c.restoreState()
 
-    # 5. Car Cabin Flush with Top Landing + MRL Machine Bedplate + Pit Refuge Space
-    car_w_px = W_sec * 0.72
+    # 5. Car Cabin + Car Sling Crosshead/Safety Plank + MRL Machine Bedplate + OSG
+    car_w_px = W_sec * 0.68
     car_x1 = ox + 3.5
     car_y1 = y_fflt
-    car_h_px = max(door_h_px + 6.0, float(p["car_h"]) * sc_y)
+    car_h_px = max(door_h_px + 6.0, car_h * sc_y)
     c.saveState()
+    # Car Sling Safety Plank (Bottom) & Crosshead (Top)
+    c.setFillColor(colors.HexColor("#64748b"))
+    c.rect(car_x1 - 1.5, car_y1 - 3.5, car_w_px + 3.0, 3.5, fill=1, stroke=1)
+    c.rect(car_x1 - 1.5, car_y1 + car_h_px, car_w_px + 3.0, 3.5, fill=1, stroke=1)
     # Car Cabin Body & Door Leaf
     c.setFillColor(colors.white)
     c.setStrokeColor(C_BLK)
@@ -298,41 +323,35 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     c.rect(car_x1 + 2.5, car_y1 + 2.5, car_w_px - 5.0, car_h_px - 5.0, fill=0, stroke=1)
     c.setFillColor(colors.HexColor("#f1f5f9"))
     c.rect(car_x1, car_y1, 3.0, door_h_px, fill=1, stroke=1)
-    # Roof Balustrade (EN 81-20)
+    # Roof Balustrade
     c.setStrokeColor(C_BLU)
     c.setLineWidth(0.65)
-    c.rect(car_x1 + 5, car_y1 + car_h_px, car_w_px - 10, 14, fill=0, stroke=1)
-
-    # Pit Refuge Space Box (EN 81-20 Cl. 5.2.5.8: 500x600x1000mm)
-    c.setStrokeColor(colors.HexColor("#15803d"))
-    c.setLineWidth(0.75)
-    c.setDash(3, 2)
-    ref_w = min(22.0, W_sec * 0.28)
-    ref_h = min(26.0, (y_ffl0 - oy_pit) * 0.65)
-    c.rect(ox + 13.0, oy_pit + 2.0, ref_w, ref_h, fill=0, stroke=1)
-    c.setDash()
-    c.setFillColor(colors.HexColor("#15803d"))
-    c.setFont("Helvetica-Bold", 4.0)
-    c.drawString(ox + 8.0, oy_pit + ref_h / 2.0, "REFUGE")
+    c.rect(car_x1 + 5, car_y1 + car_h_px + 3.5, car_w_px - 10, 13, fill=0, stroke=1)
 
     # Counterweight near Pit
-    cwt_h_px = 44.0
+    cwt_h_px = 42.0
     c.setFillColor(colors.HexColor("#cbd5e1"))
     c.setStrokeColor(C_BLK)
     c.rect(rx_cwt - 4.0, oy_pit + 16, 8.0, cwt_h_px, fill=1, stroke=1)
 
-    # MRL Machine Bedplate Beam spanning Shaft Walls + Gearless Machine
+    # MRL Machine Bedplate Beam + Gearless Machine + Overspeed Governor (OSG)
     y_beam = y_slab_bot - 18.0
     c.setFillColor(colors.HexColor("#94a3b8"))
     c.rect(ox - 4, y_beam, W_sec + 8, 4.5, fill=1, stroke=1)
     c.setFillColor(C_BLU)
     c.rect(rx_car - 10, y_beam + 4.5, 24, 11, fill=1, stroke=1)
     c.circle(rx_car + 2, y_beam + 10, 4.5, fill=1, stroke=1)
+    # Overspeed Governor (OSG) at Top + Governor Rope
+    c.setFillColor(C_RED)
+    c.circle(rx_car - 16, y_beam + 8, 3.5, fill=1, stroke=1)
+    c.setStrokeColor(C_BLU)
+    c.setLineWidth(0.45)
+    c.line(rx_car - 16, y_beam + 8, rx_car - 12, oy_pit + 12)
 
     # Suspension Ropes (Solid for Car, Dashed Behind Car for CWT)
     c.setStrokeColor(C_RED)
     c.setLineWidth(0.55)
-    c.line(rx_car - 2, y_beam + 10, rx_car - 2, car_y1 + car_h_px)
+    c.line(rx_car - 2, y_beam + 10, rx_car - 2, car_y1 + car_h_px + 3.5)
     c.line(rx_car + 6, y_beam + 10, rx_cwt, y_beam + 4.5)
     c.setDash(3, 2)
     c.line(rx_cwt, y_beam + 4.5, rx_cwt, oy_pit + 16 + cwt_h_px)
@@ -341,40 +360,44 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     # 6. Vertical Dimension Chains (Left: Pit / Individual Floor-to-Floor / OH / Total)
     x_dl1 = ox - wt - 55
     x_dl2 = ox - wt - 70
-    _dim_v_sec(c, oy_pit, y_ffl0, x_dl1, ox - wt, ox - wt - 45, f"PIT {p['pit_mm']}", True, C_RED)
+    _dim_v_sec(c, oy_pit, y_ffl0, x_dl1, ox - wt, ox - wt - 45, f"PIT {int(pit)}", True, C_RED)
     fl_step_mm = int(round(trav / max(1, stops - 1)))
     for st in range(stops - 1):
-        yf_a = y_ffl0 + (trav * sc_y) * (st / max(1, stops - 1))
-        yf_b = y_ffl0 + (trav * sc_y) * ((st + 1) / max(1, stops - 1))
+        yf_a = y_ffl0 + fl_pitch_px * st
+        yf_b = y_ffl0 + fl_pitch_px * (st + 1)
         _dim_v_sec(c, yf_a, yf_b, x_dl1, ox - wt - 45, ox - wt - 45, f"H{st+1}={fl_step_mm}", True, C_BLK)
-    _dim_v_sec(c, y_fflt, y_slab_bot, x_dl1, ox - wt - 45, ox - wt, f"OH {p['oh_mm']}", True, C_BLU)
+    _dim_v_sec(c, y_fflt, y_slab_bot, x_dl1, ox - wt - 45, ox - wt, f"OH {int(oh)}", True, C_BLU)
     _dim_v_sec(c, oy_pit, y_slab_bot, x_dl2, ox - wt, ox - wt, f"TOTAL {int(tot_h)} MM", True, C_BLK)
 
     x_dr1 = ox + W_sec + wt + 12
-    _dim_v_sec(c, y_ffl0, y_ffl0 + door_h_px, x_dr1, ox - wt, ox - wt, f"DOOR H {p['dop_h']}", False, C_BLK)
-    _dim_v_sec(c, car_y1, car_y1 + car_h_px, x_dr1, car_x1 + car_w_px, car_x1 + car_w_px, f"CAR H {p['car_h']}", False, C_RED)
+    _dim_v_sec(c, y_ffl0, y_ffl0 + door_h_px, x_dr1, ox - wt, ox - wt, f"DOOR H {int(dop_h)}", False, C_BLK)
+    _dim_v_sec(c, car_y1, car_y1 + car_h_px, x_dr1, car_x1 + car_w_px, car_x1 + car_w_px, f"CAR H {int(car_h)}", False, C_RED)
     _dim_v_sec(c, car_y1 + car_h_px, y_slab_bot, x_dr1, car_x1 + car_w_px, ox + W_sec, f"REFUGE CLEAR", False, C_BLU)
-    _dim_h_sec(c, ox, ox + W_sec, oy_pit - slab_t - 12, oy_pit - slab_t, oy_pit - slab_t, f"SHAFT DEPTH {p['sd_nom']}", False, C_BLK)
+    _dim_h_sec(c, ox, ox + W_sec, oy_pit - slab_t - 10, oy_pit - slab_t, oy_pit - slab_t, f"SHAFT DEPTH {int(sd)}", False, C_BLK)
 
     # 7. Structural Reaction Loads Box for Civil Consultant (EN 81-20)
     c.saveState()
-    rx_b, ry_b, rw_b, rh_b = ix + 6, iy + 6, 175, 44
+    rx_b, ry_b, rw_b, rh_b = ix + 6, iy + 6, 155, 38
     c.setFillColor(colors.white)
     c.setStrokeColor(C_BLK)
     c.setLineWidth(0.6)
     c.rect(rx_b, ry_b, rw_b, rh_b, fill=1, stroke=1)
     c.setFillColor(C_RED)
-    c.setFont("Helvetica-Bold", 5.0)
-    c.drawString(rx_b + 4, ry_b + rh_b - 7.5, "STRUCTURAL PIT REACTION LOADS (EN 81-20):")
+    c.setFont("Helvetica-Bold", 4.7)
+    c.drawString(rx_b + 4, ry_b + rh_b - 7.0, "STRUCTURAL PIT REACTION LOADS (EN 81-20):")
     c.setFillColor(C_BLK)
-    c.setFont("Helvetica", 4.6)
-    load_kg = float(p.get("load_kg", 630))
+    c.setFont("Helvetica", 4.4)
+    load_kg = float(p.get("load_kg") or 630)
     r1_kn = round((load_kg * 2.2 * 9.81) / 1000.0, 1)
     r2_kn = round((load_kg * 1.5 * 9.81) / 1000.0, 1)
     p1_kn = round((load_kg * 3.8 * 9.81) / 1000.0, 1)
-    c.drawString(rx_b + 4, ry_b + rh_b - 14.5, f"• CAR GUIDE RAIL LOAD (R1): {r1_kn} kN (EACH RAIL)")
-    c.drawString(rx_b + 4, ry_b + rh_b - 20.5, f"• CWT GUIDE RAIL LOAD (R2): {r2_kn} kN (EACH RAIL)")
-    c.drawString(rx_b + 4, ry_b + rh_b - 26.5, f"• CAR BUFFER IMPACT (P1): {p1_kn} kN | CWT BUFFER: {round(p1_kn*0.65, 1)} kN")
-    c.drawString(rx_b + 4, ry_b + rh_b - 32.5, "• OVERHEAD HOOK TEST LOAD: 20.0 kN (2000 KG STATIC)")
+    c.drawString(rx_b + 4, ry_b + rh_b - 13.5, f"• CAR RAIL LOAD (R1): {r1_kn} kN | CWT RAIL (R2): {r2_kn} kN")
+    c.drawString(rx_b + 4, ry_b + rh_b - 19.5, f"• CAR BUFFER (P1): {p1_kn} kN | CWT BUFFER: {round(p1_kn*0.65, 1)} kN")
+    c.drawString(rx_b + 4, ry_b + rh_b - 25.5, "• OVERHEAD HOOK TEST LOAD: 20.0 kN (2000 KG)")
+    c.restoreState()
+
+    c.saveState()
+    c.setFillAlpha(0.24)
+    draw_watermark(c, vx + vw / 2.0, vy + vh / 2.0)
     c.restoreState()
     
