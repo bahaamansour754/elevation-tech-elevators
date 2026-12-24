@@ -341,7 +341,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.setFillColor(colors.white)
     c.rect(ox, oy, W, D, fill=1, stroke=1)
 
-    # Door Cutouts & Panels
+    # Door Cutouts & Panels (Landing Door Flush with Shaft Inner Wall + 30mm Running Clearance)
     dop_w = float(p.get("dop_w") or 800)
     rough_w = float(p.get("rough_w") or (dop_w + 150))
     dw = dop_w * sc
@@ -357,6 +357,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     dx1 = max(ox + 6.0, min(ox + W - dw - 6.0, dx_c - dw / 2.0))
     rx1 = max(ox + 2.0, min(ox + W - rw - 2.0, dx_c - rw / 2.0))
 
+    # Front Landing Door inside Rough Opening (Sill Flush with Inner Shaft Wall oy)
     c.setFillColor(colors.white)
     c.rect(rx1, oy - wt - 0.5, rw, wt + 1.0, fill=1, stroke=0)
     c.setStrokeColor(C_BLK)
@@ -383,7 +384,8 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         _draw_door_assembly(c, 0, 0, dw, is_ctr, is_lo, pnls, is_car=False)
         c.restoreState()
 
-    # Car Cabin + Car Door + Sling Channel + Guide Rails (Safe Separation from Side CWT!)
+    # Car Cabin + Car Door (30mm Running Clearance Behind Landing Door Sill)
+    run_gap = max(3.5, 30.0 * sc)
     cwp = (float(p.get("car_w") or 1100) + 70.0) * sc
     cdp = (float(p.get("car_d") or 1200) + 70.0) * sc
     cx1 = max(ox + 16.0, min(ox + W - cwp - 16.0, dx1 + dw / 2.0 - cwp / 2.0))
@@ -393,7 +395,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
             cx1 = max(ox + 16.0, ox + (W - cwt_zone - cwp) / 2.0)
         else:
             cx1 = min(ox + W - cwp - 16.0, ox + cwt_zone + (W - cwt_zone - cwp) / 2.0)
-    cy1 = oy + 16.0
+    cy1 = oy + run_gap + 5.5
 
     c.setFillColor(colors.white)
     c.setStrokeColor(C_BLK)
@@ -401,9 +403,9 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.rect(cx1, cy1, cwp, cdp, fill=1, stroke=1)
     c.setLineWidth(0.55)
     c.rect(cx1 + 3.0, cy1 + 3.0, cwp - 6.0, cdp - 6.0, fill=0, stroke=1)
-    _draw_door_assembly(c, dx1, cy1 - 3.5, dw, is_ctr, is_lo, pnls, is_car=True)
+    _draw_door_assembly(c, dx1, oy + run_gap, dw, is_ctr, is_lo, pnls, is_car=True)
     if is_180:
-        _draw_door_assembly(c, dx1, cy1 + cdp - 2.0, dw, is_ctr, is_lo, pnls, is_car=True)
+        _draw_door_assembly(c, dx1, cy1 + cdp, dw, is_ctr, is_lo, pnls, is_car=True)
 
     cly = cy1 + cdp / 2.0
     c.setStrokeColor(C_RED)
@@ -413,7 +415,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.line(cx1 + cwp / 2.0, oy - wt - 4, cx1 + cwp / 2.0, oy + D + wt + 4)
     c.setDash()
 
-    # Car Sling Channel & Full Car Guide Rail Assemblies (No Clash with Side CWT!)
+    # Car Sling Channel & Guide Rails (Combined C-Bracket Bypassing Side CWT)
     ry_1 = cy1 + cdp * 0.25
     ry_2 = cy1 + cdp * 0.75
     if not is_90:
@@ -424,15 +426,24 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.setLineWidth(0.75)
         c.rect(rl_draw, cly - 3.5, rr_draw - rl_draw, 7.0, fill=0, stroke=1)
         c.restoreState()
-        _draw_rail_assembly(c, rl_draw, cly, ox, is_left=True)
-        _draw_rail_assembly(c, rr_draw, cly, ox + W, is_left=False)
+        is_side_cwt = (not cwt_rear_eff)
+        is_r = bool(p.get("is_cwt_right", True))
+        if is_side_cwt and is_r:
+            _draw_rail_assembly(c, rl_draw, cly, ox, is_left=True)
+            _draw_rail_assembly(c, rr_draw, cly, rr_draw + 5.0, is_left=False)
+        elif is_side_cwt and not is_r:
+            _draw_rail_assembly(c, rl_draw, cly, rl_draw - 5.0, is_left=True)
+            _draw_rail_assembly(c, rr_draw, cly, ox + W, is_left=False)
+        else:
+            _draw_rail_assembly(c, rl_draw, cly, ox, is_left=True)
+            _draw_rail_assembly(c, rr_draw, cly, ox + W, is_left=False)
     else:
         rx_safe = (cx1 - 6.5) if side_door_right else (cx1 + cwp + 6.5)
         wall_safe = ox if side_door_right else (ox + W)
         _draw_rail_assembly(c, rx_safe, ry_1, wall_safe, is_left=side_door_right)
         _draw_rail_assembly(c, rx_safe, ry_2, wall_safe, is_left=side_door_right)
 
-    # Counterweight Assembly + Ropes
+    # Counterweight Assembly + Combined C-Bracket Frame
     cwt_w = max(28.0, float(p.get("cwt_w") or 650) * sc)
     cwt_t = max(8.5, float(p.get("cwt_thick") or 120) * sc)
     cwt_dbg_px = float(p.get("dbg_cwt") or 650) * sc
@@ -473,18 +484,29 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         bw = (ox + W - bx) if is_r else (cwcx - 3.0 - ox)
         c.rect(bx, cwy1 - 3.5, bw, 7.0, fill=1, stroke=1)
         c.rect(bx, cwy2 - 3.5, bw, 7.0, fill=1, stroke=1)
+        # Combined C-Bracket Bypassing CWT to Car Guide Rail
+        c.setStrokeColor(C_BLU)
+        c.setLineWidth(1.1)
+        y_top_b = cwy2 + 6.0
+        if is_r:
+            c.line(ox + W, y_top_b, rr_draw + 5.0, y_top_b)
+            c.line(rr_draw + 5.0, y_top_b, rr_draw + 5.0, cly)
+        else:
+            c.line(ox, y_top_b, rl_draw - 5.0, y_top_b)
+            c.line(rl_draw - 5.0, y_top_b, rl_draw - 5.0, cly)
         _dim_v(c, cwy1, cwy2, (ox + W + wt + 8) if is_r else (ox - wt - 8), cwcx, cwcx, f"CWT DBG {int(p.get('dbg_cwt') or 650)}", not is_r, C_BLU, fs=4.8)
 
-    # Diverting Pulleys & Rope Lines
+    # Diverting Pulleys & Rope Lines Aligned Horizontally on Car Sling Axis (cly)
     c.setStrokeColor(C_BLU)
     c.setLineWidth(0.75)
     c.setFillColor(colors.white)
-    c.circle(cx1 + cwp / 2.0, cy1 + 8.0, 5.5, fill=1, stroke=1)
-    c.circle(cx1 + cwp / 2.0, cy1 + cdp - 8.0, 5.5, fill=1, stroke=1)
+    c.circle(cx1 + 12.0, cly, 5.2, fill=1, stroke=1)
+    c.circle(cx1 + cwp - 12.0, cly, 5.2, fill=1, stroke=1)
     c.setStrokeColor(C_RED)
     c.setLineWidth(0.45)
-    c.line(cx1 + cwp / 2.0 - 2, cy1 + 8.0, cx1 + cwp / 2.0 - 2, cy1 + cdp - 8.0)
-    c.line(cx1 + cwp / 2.0 + 2, cy1 + 8.0, cx1 + cwp / 2.0 + 2, cy1 + cdp - 8.0)
+    c.line(cx1 + 12.0, cly - 1.8, cx1 + cwp - 12.0, cly - 1.8)
+    c.line(cx1 + 12.0, cly + 1.8, cx1 + cwp - 12.0, cly + 1.8)
+    
 
     # Multi-tier Dimension Chains
     _dim_h(c, cx1 + 3.0, cx1 + cwp - 3.0, cy1 + cdp * 0.34, cx1 + 3.0, cx1 + cwp - 3.0, f"CW {p.get('car_w', 1100)}", True, C_RED, fs=4.8)
