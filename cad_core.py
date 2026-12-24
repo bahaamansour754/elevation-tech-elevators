@@ -5,6 +5,7 @@ import ezdxf
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
+from section_drawer import draw_watermark, draw_vertical_section_page
 
 C_BLK = colors.HexColor("#0f172a")
 C_GRY = colors.HexColor("#475569")
@@ -274,6 +275,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     W, D = sw * sc, sd * sc
     ox = cad_x + (cad_w - W) / 2.0 + 14.0
     oy = cad_y + (cad_h - D) / 2.0
+    draw_watermark(c, ox + W / 2.0, oy + D / 2.0)
     wt = 11.0 if p["is_steel"] else 15.0
 
     # Shaft Walls + Concrete Hatch
@@ -631,6 +633,14 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.drawString(nx + 4, ny + nh - 26.5, f"3. CABIN WALLS: 1.5 MM SUS 304 HAIRLINE. ROUGH OPENING: {p['rough_w']} x {p['rough_h']} MM.")
     c.drawString(nx + 4, ny + nh - 32.5, "4. SHAFT VENTILATION >= 1% OF SHAFT AREA & LIFTING HOOKS BY MAIN CONTRACTOR.")
     c.restoreState()
+    # Plumb Line & CWT Rail Center Dimensions for Field Technician
+    if cwt_rear_eff:
+        _dim_v(c, cwcy, oy + D, cwx2 + 12.0, cwx2, oy + D, f"CWT RAIL PLUMB {int(round((oy + D - cwcy) / sc))}", False, C_RED, fs=4.6)
+    else:
+        w_cwt_ref = ox if not p.get("is_cwt_right") else (ox + W)
+        _dim_h(c, min(w_cwt_ref, cwcx), max(w_cwt_ref, cwcx), cwy2 + 10.0, w_cwt_ref, cwy2, f"CWT RAIL {int(round(abs(cwcx - w_cwt_ref) / sc))}", True, C_RED, fs=4.6)
+
+    draw_vertical_section_page(c, p, lw, lh)
     
     c.showPage()
     c.save()
