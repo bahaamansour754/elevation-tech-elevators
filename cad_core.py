@@ -433,63 +433,98 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.line(cwcx, cly + 1.5, clx, cly + 1.5)
     c.restoreState()
 
-    # Detailed Mechanical Doors (Front, 180° Rear, 90° Side)
+    # Detailed Mechanical Doors (True Interlocked Landing Door + Car Door with 35mm Running Clearance)
     def draw_h_door(yw_base, yc_base, is_top=False):
-        yw = yw_base if is_top else yw_base - wt
+        s_dir = -1.0 if is_top else 1.0  # Direction into the shaft
+        yw = yw_base if is_top else (yw_base - wt)
+
+        # 1. Clear Shaft Wall Opening + Chamfered Masonry Reveals (Jambs)
         c.setFillColor(colors.white)
-        c.rect(dx, yw - 0.6, dopp, wt + 1.2, fill=1, stroke=0)
+        c.rect(dx, yw - 0.8, dopp, wt + 1.6, fill=1, stroke=0)
         c.setStrokeColor(C_BLK)
-        c.setLineWidth(0.85)
-        c.line(dx, yw, dx, yw + wt)
-        c.line(dx + dopp, yw, dx + dopp, yw + wt)
-        c.rect(dx - 5.0, yw, 5.0, wt, fill=1, stroke=1)
-        c.rect(dx + dopp, yw, 5.0, wt, fill=1, stroke=1)
+        c.setLineWidth(0.95)
+        for jx, jdir in ((dx, -1.0), (dx + dopp, 1.0)):
+            p_j = c.beginPath()
+            p_j.moveTo(jx + 6.0 * jdir, yw)
+            p_j.lineTo(jx, yw + (wt - 4.0 if not is_top else 4.0))
+            p_j.lineTo(jx, yw + (wt if not is_top else 0.0))
+            p_j.lineTo(jx + 6.0 * jdir, yw + (wt if not is_top else 0.0))
+            p_j.close()
+            c.drawPath(p_j, fill=1, stroke=1)
+
+        # 2. Landing Door Assembly (Sill + Dual Leaves + Header Frame inside shaft)
+        ld_h = 6.5
+        yld = (yw_base - ld_h) if is_top else yw_base
         c.setFillColor(colors.white)
-        c.rect(dx, yc_base - 0.6, dopp, 4.4, fill=1, stroke=0)
-        c.line(dx, yc_base, dx, yc_base + 3.2)
-        c.line(dx + dopp, yc_base, dx + dopp, yc_base + 3.2)
-        yld = (yw_base - 4.2) if is_top else yw_base
-        c.rect(dx - 4.0, yld, dopp + 8.0, 4.2, fill=1, stroke=1)
-        c.line(dx, yld + 1.5, dx + dopp, yld + 1.5)
-        c.line(dx, yld + 2.8, dx + dopp, yld + 2.8)
+        # Landing Sill Projection
+        c.rect(dx - 6.0, yld, dopp + 12.0, ld_h, fill=1, stroke=1)
+        # Landing Door Panels (2 Leaves)
+        c.line(dx, yld + 2.2, dx + dopp, yld + 2.2)
+        c.line(dx, yld + 4.4, dx + dopp, yld + 4.4)
         if not p["is_telescopic"] and not p["is_semiauto"]:
-            c.line(dx + dopp / 2.0, yld, dx + dopp / 2.0, yld + 4.2)
-        ycd = (yc_base + 3.2) if is_top else (yc_base - 4.8)
-        pl = (dopp * 0.1) if p["is_telescopic"] else (dopp * 0.25)
-        pr = (dopp * 0.45) if p["is_telescopic"] else (dopp * 0.25)
-        c.rect(dx - pl, ycd, dopp + pl + pr, 4.8, fill=1, stroke=1)
-        c.line(dx - pl, ycd + 1.8, dx + dopp + pr, ycd + 1.8)
-        c.line(dx - pl, ycd + 3.3, dx + dopp + pr, ycd + 3.3)
+            c.line(dx + dopp / 2.0, yld, dx + dopp / 2.0, yld + ld_h)
+            c.circle(dx + dopp / 2.0 - 2.0, yld + 3.3, 0.7, fill=1, stroke=0)
+            c.circle(dx + dopp / 2.0 + 2.0, yld + 3.3, 0.7, fill=1, stroke=0)
+
+        # 3. Running Clearance Gap (35 mm standard) -> Car Door sits directly adjacent!
+        gap_run = 2.4
+        cd_h = 7.5
+        ycd = (yld - gap_run - cd_h) if is_top else (yld + ld_h + gap_run)
+
+        # 4. Car Door Assembly (Operator Box + Car Door Leaves + Car Return Posts)
+        pl = (dopp * 0.12) if p["is_telescopic"] else (dopp * 0.26)
+        pr = (dopp * 0.48) if p["is_telescopic"] else (dopp * 0.26)
+        # Car Door Operator Header (Full Pocket Width)
+        c.setFillColor(colors.white)
+        c.rect(dx - pl, ycd, dopp + pl + pr, cd_h, fill=1, stroke=1)
+        c.line(dx - pl, ycd + 2.5, dx + dopp + pr, ycd + 2.5)
+        c.line(dx - pl, ycd + 5.0, dx + dopp + pr, ycd + 5.0)
         if not p["is_telescopic"] and not p["is_semiauto"]:
-            c.line(dx + dopp / 2.0, ycd, dx + dopp / 2.0, ycd + 4.8)
+            c.line(dx + dopp / 2.0, ycd, dx + dopp / 2.0, ycd + cd_h)
+        # Rollers / Hangers inside Car Door Operator
+        for rx_r in (dx - pl + 5.0, dx + dopp * 0.35, dx + dopp * 0.65, dx + dopp + pr - 5.0):
+            c.circle(rx_r, ycd + cd_h / 2.0, 1.0, fill=0, stroke=1)
+
+        # 5. Connect Car Front Wall Directly to Car Door Pocket (No Floating Void!)
+        yc_wall = (ycd - 4.0) if is_top else (ycd + cd_h)
+        c.setFillColor(colors.white)
+        c.rect(dx, min(yc_base, yc_wall), dopp, abs(yc_wall - yc_base) + 4.0, fill=1, stroke=0)
+        c.setStrokeColor(C_BLK)
+        c.line(dx, min(yc_base, yc_wall), dx, max(yc_base + 4.0, yc_wall + 4.0))
+        c.line(dx + dopp, min(yc_base, yc_wall), dx + dopp, max(yc_base + 4.0, yc_wall + 4.0))
 
     draw_h_door(oy, cy1, False)
     if p["is_180"]:
-        draw_h_door(oy + D, cy1 + cdp - 3.2, True)
+        draw_h_door(oy + D, cy1 + cdp - 4.0, True)
     dy_s = cy1 + (cdp - dopp) / 2.0
     if is_90:
         is_r = side_door_right
         sw_x = (ox + W) if is_r else (ox - wt)
-        sc_x = (cx1 + cwp - 3.2) if is_r else cx1
+        sc_x = (cx1 + cwp - 4.0) if is_r else cx1
+        # Shaft Wall Cutout
         c.setFillColor(colors.white)
-        c.rect(sw_x - 0.6, dy_s, wt + 1.2, dopp, fill=1, stroke=0)
-        c.rect(sc_x - 0.6, dy_s, 4.4, dopp, fill=1, stroke=0)
+        c.rect(sw_x - 0.8, dy_s, wt + 1.6, dopp, fill=1, stroke=0)
         c.setStrokeColor(C_BLK)
-        c.setLineWidth(0.85)
+        c.setLineWidth(0.95)
         c.line(sw_x, dy_s, sw_x + wt, dy_s)
         c.line(sw_x, dy_s + dopp, sw_x + wt, dy_s + dopp)
-        c.rect(sw_x, dy_s - 5.0, wt, 5.0, fill=1, stroke=1)
-        c.rect(sw_x, dy_s + dopp, wt, 5.0, fill=1, stroke=1)
-        c.line(sc_x, dy_s, sc_x + 3.2, dy_s)
-        c.line(sc_x, dy_s + dopp, sc_x + 3.2, dy_s + dopp)
-        ld_x = (sw_x - 4.2) if is_r else (sw_x + wt)
-        cd_x = (sc_x + 3.2) if is_r else (sc_x - 4.8)
-        c.rect(ld_x, dy_s - 4.0, 4.2, dopp + 8.0, fill=1, stroke=1)
-        c.line(ld_x + 2.1, dy_s, ld_x + 2.1, dy_s + dopp)
-        c.line(ld_x, dy_s + dopp / 2.0, ld_x + 4.2, dy_s + dopp / 2.0)
-        c.rect(cd_x, dy_s - dopp * 0.2, 4.8, dopp * 1.4, fill=1, stroke=1)
-        c.line(cd_x + 2.4, dy_s - dopp * 0.2, cd_x + 2.4, dy_s + dopp * 1.2)
-        c.line(cd_x, dy_s + dopp / 2.0, cd_x + 4.8, dy_s + dopp / 2.0)
+        c.rect(sw_x, dy_s - 6.0, wt, 6.0, fill=1, stroke=1)
+        c.rect(sw_x, dy_s + dopp, wt, 6.0, fill=1, stroke=1)
+        # Landing Door + 35mm Clearance + Car Door
+        ld_x = (sw_x - 6.5) if is_r else (sw_x + wt)
+        cd_x = (ld_x - 2.4 - 7.5) if is_r else (ld_x + 6.5 + 2.4)
+        c.setFillColor(colors.white)
+        c.rect(ld_x, dy_s - 5.0, 6.5, dopp + 10.0, fill=1, stroke=1)
+        c.line(ld_x + 3.2, dy_s, ld_x + 3.2, dy_s + dopp)
+        c.line(ld_x, dy_s + dopp / 2.0, ld_x + 6.5, dy_s + dopp / 2.0)
+        c.rect(cd_x, dy_s - dopp * 0.22, 7.5, dopp * 1.44, fill=1, stroke=1)
+        c.line(cd_x + 3.8, dy_s - dopp * 0.22, cd_x + 3.8, dy_s + dopp * 1.22)
+        c.line(cd_x, dy_s + dopp / 2.0, cd_x + 7.5, dy_s + dopp / 2.0)
+        # Connect Car Side Wall to Car Door
+        c.setFillColor(colors.white)
+        c.rect(min(sc_x, cd_x), dy_s, abs(cd_x - sc_x) + 4.0, dopp, fill=1, stroke=0)
+        c.line(min(sc_x, cd_x), dy_s, max(sc_x + 4.0, cd_x + 7.5), dy_s)
+        c.line(min(sc_x, cd_x), dy_s + dopp, max(sc_x + 4.0, cd_x + 7.5), dy_s + dopp)
 
     # Inner Car Dimensions
     _dim_h(c, cx1 + 3.2, cx1 + cwp - 3.2, cy1 + cdp * 0.72, cy1 + cdp * 0.72, cy1 + cdp * 0.72, f"CW {p['cw']}", True, C_RED)
