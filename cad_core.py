@@ -335,13 +335,16 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.rect(rlx - 5.5, cly - 9.5, 11.0, 19.0, fill=1, stroke=1)
     c.rect(rrx - 5.5, cly - 9.5, 11.0, 19.0, fill=1, stroke=1)
 
-    # Car Walls + Rear Handrail
+    # Car Walls with Real Door Cutouts + Rear Handrail
+    dx = ox + p["door_x1"] * sc
+    dopp = p["dop_w"] * sc
     c.setFillColor(colors.white)
     c.setLineWidth(1.15)
     c.rect(cx1, cy1, cwp, cdp, fill=1, stroke=1)
     c.setLineWidth(0.55)
     c.rect(cx1 + 3.2, cy1 + 3.2, cwp - 6.4, cdp - 6.4, fill=0, stroke=1)
-    c.line(cx1 + 10, cy1 + cdp - 6.0, cx1 + cwp - 10, cy1 + cdp - 6.0)
+    if not p["is_180"]:
+        c.line(cx1 + 10, cy1 + cdp - 6.0, cx1 + cwp - 10, cy1 + cdp - 6.0)
 
     # Pulleys & Centerlines
     c.setStrokeColor(C_BLU)
@@ -355,7 +358,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.line(ox - wt - 10, cly, ox + W + wt + 10, cly)
     c.restoreState()
 
-    # Full Car Rail Assemblies (T-Rail + Clip Box + Slotted Bracket + Wall Plate)
+    # Full Car Rail Assemblies
     _draw_rail_assembly(c, rlx, cly, ox, is_left=True)
     _draw_rail_assembly(c, rrx, cly, ox + W, is_left=False)
 
@@ -385,7 +388,6 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
             c.line(cwx1 + 1.8, fy, cwx2 - 1.8, fy)
         c.rect(cwcx - 4.5, cwy1 - 4.0, 9.0, 8.0, fill=1, stroke=1)
         c.rect(cwcx - 4.5, cwy2 - 4.0, 9.0, 8.0, fill=1, stroke=1)
-        # CWT Wall Brackets
         w_side = ox if not p.get("is_cwt_right") else (ox + W)
         for by_r in (cwy1 - 4.0, cwy2 + 4.0):
             c.rect(min(w_side, cwcx), by_r - 2.0, abs(cwcx - w_side), 4.0, fill=1, stroke=1)
@@ -395,43 +397,61 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.line(cwcx, cly + 1.5, clx, cly + 1.5)
     c.restoreState()
 
-    # Doors (Front, Through 180°, Adjacent 90°)
-    def draw_h_door(yw_base, is_top=False):
-        dx = ox + p["door_x1"] * sc
-        dopp = p["dop_w"] * sc
+    # Complete Car Door + Landing Door Assembly (With Clear Opening Cutouts)
+    def draw_h_door(yw_base, yc_base, is_top=False):
         yw = yw_base if is_top else yw_base - wt
+        # 1. Cutout in Shaft Wall + Jambs
         c.setFillColor(colors.white)
-        c.rect(dx, yw, dopp, wt, fill=1, stroke=0)
+        c.rect(dx, yw - 0.5, dopp, wt + 1.0, fill=1, stroke=0)
         c.setStrokeColor(C_BLK)
-        c.setLineWidth(0.75)
+        c.setLineWidth(0.8)
         c.line(dx, yw, dx, yw + wt)
         c.line(dx + dopp, yw, dx + dopp, yw + wt)
         c.rect(dx - 4.5, yw, 4.5, wt, fill=1, stroke=1)
         c.rect(dx + dopp, yw, 4.5, wt, fill=1, stroke=1)
-        yld = (yw_base + 0.8) if is_top else (yw_base - 5.2)
-        c.rect(dx, yld, dopp, 4.4, fill=1, stroke=1)
-        c.line(dx, yld + 2.2, dx + dopp, yld + 2.2)
-        if not p["is_telescopic"] and not p["is_semiauto"]:
-            c.line(dx + dopp / 2.0, yld, dx + dopp / 2.0, yld + 4.4)
-        ycd = (cy1 + cdp + 0.8) if is_top else (cy1 - 5.5)
-        pl = (dopp * 0.1) if p["is_telescopic"] else (dopp * 0.25)
-        pr = (dopp * 0.45) if p["is_telescopic"] else (dopp * 0.25)
-        c.rect(dx - pl, ycd, dopp + pl + pr, 4.7, fill=1, stroke=1)
-        c.line(dx - pl, ycd + 2.35, dx + dopp + pr, ycd + 2.35)
 
-    draw_h_door(oy, False)
-    if p["is_180"]:
-        draw_h_door(oy + D, True)
-    if p.get("is_90"):
-        side_x = ox if p.get("is_cwt_right") else (ox + W - wt)
-        dy_s = cy1 + (cdp - p["dop_w"] * sc) / 2.0
-        dopp_s = p["dop_w"] * sc
+        # 2. Cutout in Car Cabin Front Wall + Car Door Returns
         c.setFillColor(colors.white)
-        c.rect(side_x, dy_s, wt, dopp_s, fill=1, stroke=0)
+        c.rect(dx, yc_base - 0.5, dopp, 4.2, fill=1, stroke=0)
+        c.line(dx, yc_base, dx, yc_base + 3.2)
+        c.line(dx + dopp, yc_base, dx + dopp, yc_base + 3.2)
+
+        # 3. Landing Door Sill & Panels (Inside Shaft Edge)
+        yld = (yw_base - 3.6) if is_top else yw_base
+        c.setFillColor(colors.white)
+        c.rect(dx - 3.0, yld, dopp + 6.0, 3.6, fill=1, stroke=1)
+        c.line(dx, yld + 1.8, dx + dopp, yld + 1.8)
+        if not p["is_telescopic"] and not p["is_semiauto"]:
+            c.line(dx + dopp / 2.0, yld, dx + dopp / 2.0, yld + 3.6)
+
+        # 4. Car Door Panels & Operator Header (Attached to Car Opening)
+        ycd = (yc_base + 3.2) if is_top else (yc_base - 4.2)
+        pl = (dopp * 0.08) if p["is_telescopic"] else (dopp * 0.22)
+        pr = (dopp * 0.42) if p["is_telescopic"] else (dopp * 0.22)
+        c.setFillColor(colors.white)
+        c.rect(dx - pl, ycd, dopp + pl + pr, 4.2, fill=1, stroke=1)
+        c.line(dx - pl, ycd + 2.1, dx + dopp + pr, ycd + 2.1)
+        if not p["is_telescopic"] and not p["is_semiauto"]:
+            c.line(dx + dopp / 2.0, ycd, dx + dopp / 2.0, ycd + 4.2)
+
+    draw_h_door(oy, cy1, False)
+    if p["is_180"]:
+        draw_h_door(oy + D, cy1 + cdp - 3.2, True)
+    if p.get("is_90"):
+        is_r = not p.get("is_cwt_right")
+        side_w = (ox + W) if is_r else (ox - wt)
+        side_c = (cx1 + cwp - 3.2) if is_r else cx1
+        dy_s = cy1 + (cdp - dopp) / 2.0
+        c.setFillColor(colors.white)
+        c.rect(side_w - 0.5, dy_s, wt + 1.0, dopp, fill=1, stroke=0)
+        c.rect(side_c - 0.5, dy_s, 4.2, dopp, fill=1, stroke=0)
         c.setStrokeColor(C_BLK)
-        c.line(side_x, dy_s, side_x + wt, dy_s)
-        c.line(side_x, dy_s + dopp_s, side_x + wt, dy_s + dopp_s)
-        c.rect(side_x + 2.0, dy_s, wt - 4.0, dopp_s, fill=1, stroke=1)
+        c.line(side_w, dy_s, side_w + wt, dy_s)
+        c.line(side_w, dy_s + dopp, side_w + wt, dy_s + dopp)
+        c.line(side_c, dy_s, side_c + 3.2, dy_s)
+        c.line(side_c, dy_s + dopp, side_c + 3.2, dy_s + dopp)
+        c.rect((side_w - 3.6) if is_r else (side_w + wt), dy_s, 3.6, dopp, fill=1, stroke=1)
+        c.rect((side_c + 3.2) if is_r else (side_c - 4.2), dy_s - dopp * 0.15, 4.2, dopp * 1.3, fill=1, stroke=1)
 
     # Inner Car Dimensions
     _dim_h(c, cx1 + 3.2, cx1 + cwp - 3.2, cy1 + cdp * 0.72, cy1 + cdp * 0.72, cy1 + cdp * 0.72, f"CW {p['cw']}", True, C_RED)
