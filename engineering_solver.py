@@ -38,7 +38,7 @@ def solve_elevator_design(raw: dict) -> dict:
     architrave_w = int(raw.get("architrave_w", 80))
     entrance_cfg = str(raw.get("entrance_cfg", "Single (Front)"))
     is_180 = "180" in entrance_cfg
-    "is_90": "90" in str(raw.get("entrance_cfg", "")),
+    
     is_90 = "90" in entrance_cfg
 
     rough_w = dop_w + (120 if is_semiauto else 160)
