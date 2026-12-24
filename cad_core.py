@@ -309,7 +309,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.rect(ox, oy, W, D, fill=1, stroke=1)
     c.restoreState()
 
-    # Car Body, Bolted Sling, Guide Shoes & Pulleys
+    # Car & Rail Coordinates (Smart 90° Rucksack Layout)
     cx1 = ox + p["car_x1"] * sc
     cy1 = oy + p["car_y1"] * sc
     cwp = p["car_outer_w"] * sc
@@ -318,32 +318,48 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     cly = oy + p["car_cy"] * sc
     rlx = ox + p["rl_x"] * sc
     rrx = ox + p["rr_x"] * sc
-
-    c.saveState()
-    c.setFillColor(colors.white)
-    c.setStrokeColor(C_BLK)
-    c.setLineWidth(0.75)
-    c.rect(rlx - 5.0, cly - 7.0, (rrx - rlx) + 10.0, 14.0, fill=1, stroke=1)
-    c.line(rlx - 5.0, cly - 4.0, rrx + 5.0, cly - 4.0)
-    c.line(rlx - 5.0, cly + 4.0, rrx + 5.0, cly + 4.0)
-    for bx in range(int(rlx + 12), int(rrx - 10), 16):
-        c.circle(bx, cly - 5.5, 0.7, fill=0, stroke=1)
-        c.circle(bx, cly + 5.5, 0.7, fill=0, stroke=1)
-
-    # Car Guide Shoes wrapping T-Rails
-    c.setFillColor(colors.white)
-    c.rect(rlx - 5.5, cly - 9.5, 11.0, 19.0, fill=1, stroke=1)
-    c.rect(rrx - 5.5, cly - 9.5, 11.0, 19.0, fill=1, stroke=1)
-
-    # Car Walls with Real Door Cutouts + Rear Handrail
     dx = ox + p["door_x1"] * sc
     dopp = p["dop_w"] * sc
+    is_90 = bool(p.get("is_90"))
+    side_door_right = is_90 and (not p.get("is_cwt_right"))
+
+    c.saveState()
+    if not is_90:
+        # Standard Center-Guided Car Sling & Guide Shoes
+        c.setFillColor(colors.white)
+        c.setStrokeColor(C_BLK)
+        c.setLineWidth(0.75)
+        c.rect(rlx - 5.0, cly - 7.0, (rrx - rlx) + 10.0, 14.0, fill=1, stroke=1)
+        c.line(rlx - 5.0, cly - 4.0, rrx + 5.0, cly - 4.0)
+        c.line(rlx - 5.0, cly + 4.0, rrx + 5.0, cly + 4.0)
+        for bx in range(int(rlx + 12), int(rrx - 10), 16):
+            c.circle(bx, cly - 5.5, 0.7, fill=0, stroke=1)
+            c.circle(bx, cly + 5.5, 0.7, fill=0, stroke=1)
+        c.setFillColor(colors.white)
+        c.rect(rlx - 5.5, cly - 9.5, 11.0, 19.0, fill=1, stroke=1)
+        c.rect(rrx - 5.5, cly - 9.5, 11.0, 19.0, fill=1, stroke=1)
+    else:
+        # 90° Rucksack Cantilever Sling (Two Rails on Safe Side, Clear of Door & CWT)
+        rx_safe = rlx if side_door_right else rrx
+        ry_1 = cy1 + cdp * 0.25
+        ry_2 = cy1 + cdp * 0.75
+        c.setFillColor(colors.white)
+        c.setStrokeColor(C_BLK)
+        c.setLineWidth(0.75)
+        # Cantilever Arms
+        arm_x1 = min(rx_safe, cx1 + cwp * 0.5)
+        arm_x2 = max(rx_safe, cx1 + cwp * 0.5)
+        for ry_i in (ry_1, ry_2):
+            c.rect(arm_x1, ry_i - 5.0, arm_x2 - arm_x1, 10.0, fill=1, stroke=1)
+            c.rect(rx_safe - 5.5, ry_i - 8.5, 11.0, 17.0, fill=1, stroke=1)
+
+    # Car Walls + Rear Handrail
     c.setFillColor(colors.white)
     c.setLineWidth(1.15)
     c.rect(cx1, cy1, cwp, cdp, fill=1, stroke=1)
     c.setLineWidth(0.55)
     c.rect(cx1 + 3.2, cy1 + 3.2, cwp - 6.4, cdp - 6.4, fill=0, stroke=1)
-    if not p["is_180"]:
+    if not p["is_180"] and not is_90:
         c.line(cx1 + 10, cy1 + cdp - 6.0, cx1 + cwp - 10, cy1 + cdp - 6.0)
 
     # Pulleys & Centerlines
@@ -358,25 +374,29 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.line(ox - wt - 10, cly, ox + W + wt + 10, cly)
     c.restoreState()
 
-    # Full Car Rail Assemblies (Auto-avoid 90° Side Door)
-    is_90 = bool(p.get("is_90"))
-    side_door_right = is_90 and (not p.get("is_cwt_right"))
+    # Full Car Rail Assemblies
     if not is_90:
         _draw_rail_assembly(c, rlx, cly, ox, is_left=True)
         _draw_rail_assembly(c, rrx, cly, ox + W, is_left=False)
     else:
-        # Place rails on non-door side & rear corner (Cantilever/Offset) to clear 90° door
-        safe_x = ox if side_door_right else (ox + W)
-        _draw_rail_assembly(c, rlx if side_door_right else rrx, cly, safe_x, is_left=side_door_right)
-        _draw_rail_assembly(c, rlx if side_door_right else rrx, cy1 + cdp - 12.0, safe_x, is_left=side_door_right)
+        rx_safe = rlx if side_door_right else rrx
+        wall_safe = ox if side_door_right else (ox + W)
+        _draw_rail_assembly(c, rx_safe, cy1 + cdp * 0.25, wall_safe, is_left=side_door_right)
+        _draw_rail_assembly(c, rx_safe, cy1 + cdp * 0.75, wall_safe, is_left=side_door_right)
 
-    # Counterweight Assembly + Brackets + Ropes
-    cwx1 = ox + p["cwt_x1"] * sc
-    cwx2 = ox + p["cwt_x2"] * sc
-    cwy1 = oy + p["cwt_y1"] * sc
-    cwy2 = oy + p["cwt_y2"] * sc
+    # Counterweight Assembly (Auto-relocates to Rear if 90° conflicts with Side CWT)
+    cwt_rear_eff = p["is_cwt_rear"] or is_90
+    if cwt_rear_eff:
+        cwx1, cwx2 = cx1 + cwp * 0.15, cx1 + cwp * 0.85
+        cwy1, cwy2 = oy + D - 24.0, oy + D - 10.0
+    else:
+        cwx1 = ox + p["cwt_x1"] * sc
+        cwx2 = ox + p["cwt_x2"] * sc
+        cwy1 = oy + p["cwt_y1"] * sc
+        cwy2 = oy + p["cwt_y2"] * sc
     cwcx = (cwx1 + cwx2) / 2.0
     cwcy = (cwy1 + cwy2) / 2.0
+
     c.saveState()
     c.setFillColor(colors.white)
     c.setStrokeColor(C_BLK)
@@ -384,12 +404,18 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.rect(cwx1, cwy1, cwx2 - cwx1, cwy2 - cwy1, fill=1, stroke=1)
     c.setLineWidth(0.45)
     c.rect(cwx1 + 1.8, cwy1 + 1.8, (cwx2 - cwx1) - 3.6, (cwy2 - cwy1) - 3.6, fill=0, stroke=1)
-    if p["is_cwt_rear"]:
+    if cwt_rear_eff:
         for k in range(1, 8):
             fx = cwx1 + (cwx2 - cwx1) * (k / 8.0)
             c.line(fx, cwy1 + 1.8, fx, cwy2 - 1.8)
         c.rect(cwx1 - 4.0, cwcy - 4.5, 8.0, 9.0, fill=1, stroke=1)
         c.rect(cwx2 - 4.0, cwcy - 4.5, 8.0, 9.0, fill=1, stroke=1)
+        for bx_r in (cwx1 - 4.0, cwx2 + 4.0):
+            c.rect(bx_r - 2.0, cwcy, 4.0, (oy + D) - cwcy, fill=1, stroke=1)
+        c.setStrokeColor(C_RED)
+        c.setLineWidth(0.5)
+        c.line(clx - 1.5, cwcy, clx - 1.5, cly)
+        c.line(clx + 1.5, cwcy, clx + 1.5, cly)
     else:
         for k in range(1, 8):
             fy = cwy1 + (cwy2 - cwy1) * (k / 8.0)
@@ -405,7 +431,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.line(cwcx, cly + 1.5, clx, cly + 1.5)
     c.restoreState()
 
-    # Detailed Mechanical Doors (Sill + Dual Leaves + Operator Header + Jambs)
+    # Detailed Mechanical Doors (Front, 180° Rear, 90° Side)
     def draw_h_door(yw_base, yc_base, is_top=False):
         yw = yw_base if is_top else yw_base - wt
         c.setFillColor(colors.white)
@@ -414,22 +440,18 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.setLineWidth(0.85)
         c.line(dx, yw, dx, yw + wt)
         c.line(dx + dopp, yw, dx + dopp, yw + wt)
-        # Jamb Frames
         c.rect(dx - 5.0, yw, 5.0, wt, fill=1, stroke=1)
         c.rect(dx + dopp, yw, 5.0, wt, fill=1, stroke=1)
-        # Car Opening Cutout
         c.setFillColor(colors.white)
         c.rect(dx, yc_base - 0.6, dopp, 4.4, fill=1, stroke=0)
         c.line(dx, yc_base, dx, yc_base + 3.2)
         c.line(dx + dopp, yc_base, dx + dopp, yc_base + 3.2)
-        # Landing Sill + Dual Panels
         yld = (yw_base - 4.2) if is_top else yw_base
         c.rect(dx - 4.0, yld, dopp + 8.0, 4.2, fill=1, stroke=1)
         c.line(dx, yld + 1.5, dx + dopp, yld + 1.5)
         c.line(dx, yld + 2.8, dx + dopp, yld + 2.8)
         if not p["is_telescopic"] and not p["is_semiauto"]:
             c.line(dx + dopp / 2.0, yld, dx + dopp / 2.0, yld + 4.2)
-        # Car Door Panels + Operator Box
         ycd = (yc_base + 3.2) if is_top else (yc_base - 4.8)
         pl = (dopp * 0.1) if p["is_telescopic"] else (dopp * 0.25)
         pr = (dopp * 0.45) if p["is_telescopic"] else (dopp * 0.25)
@@ -442,12 +464,11 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     draw_h_door(oy, cy1, False)
     if p["is_180"]:
         draw_h_door(oy + D, cy1 + cdp - 3.2, True)
+    dy_s = cy1 + (cdp - dopp) / 2.0
     if is_90:
         is_r = side_door_right
         sw_x = (ox + W) if is_r else (ox - wt)
         sc_x = (cx1 + cwp - 3.2) if is_r else cx1
-        dy_s = cy1 + (cdp - dopp) / 2.0
-        # Cutouts in Side Wall & Side Car Wall
         c.setFillColor(colors.white)
         c.rect(sw_x - 0.6, dy_s, wt + 1.2, dopp, fill=1, stroke=0)
         c.rect(sc_x - 0.6, dy_s, 4.4, dopp, fill=1, stroke=0)
@@ -459,7 +480,6 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.rect(sw_x, dy_s + dopp, wt, 5.0, fill=1, stroke=1)
         c.line(sc_x, dy_s, sc_x + 3.2, dy_s)
         c.line(sc_x, dy_s + dopp, sc_x + 3.2, dy_s + dopp)
-        # Side Landing Sill + Car Door Operator
         ld_x = (sw_x - 4.2) if is_r else (sw_x + wt)
         cd_x = (sc_x + 3.2) if is_r else (sc_x - 4.8)
         c.rect(ld_x, dy_s - 4.0, 4.2, dopp + 8.0, fill=1, stroke=1)
@@ -473,12 +493,12 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     _dim_h(c, cx1 + 3.2, cx1 + cwp - 3.2, cy1 + cdp * 0.72, cy1 + cdp * 0.72, cy1 + cdp * 0.72, f"CW {p['cw']}", True, C_RED)
     _dim_v(c, cy1 + 3.2, cy1 + cdp - 3.2, cx1 + cwp * 0.78, cx1 + cwp * 0.78, cx1 + cwp * 0.78, f"CD {p['cd']}", False, C_RED)
 
-    # Top Complete Dimension Chain (Wall + Brackets + CWT CL + CAR DBG)
+    # Top Dimension Chain
     y_t1 = oy + D + wt + 10
     y_t2 = oy + D + wt + 23
     wall_t = 150 if p["is_steel"] else 200
     _dim_h(c, ox - wt, ox, y_t1, oy + D + wt, oy + D, f"{wall_t}", True, C_BLK)
-    if not p["is_cwt_rear"] and not p.get("is_cwt_right"):
+    if not cwt_rear_eff and not p.get("is_cwt_right"):
         cwt_mid = (p['cwt_x1'] + p['cwt_x2']) / 2.0
         _dim_h(c, ox, cwcx, y_t1, oy + D, cwy2, f"{int(round(cwt_mid))}", True, C_BLK)
         _dim_h(c, cwcx, rlx, y_t1, cwy2, cly, f"{int(round(p['rl_x'] - cwt_mid))}", True, C_BLK)
@@ -489,33 +509,19 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     _dim_h(c, ox + W, ox + W + wt, y_t1, oy + D, oy + D + wt, f"{wall_t}", True, C_BLK)
     _dim_h(c, ox, clx, y_t2, oy + D, cly, f"CAR CL {int(round(p['car_cx']))}", True, C_BLU)
 
-    # Bottom Complete Dimension Chain
-    sxd = ox + p["door_x1"] * sc
-    dopp = p["dop_w"] * sc
+    # Bottom Dimension Chain
     y_b1 = oy - wt - 10
     y_b2 = oy - wt - 23
-    _dim_h(c, ox, sxd, y_b1, oy - wt, oy - wt, f"{p['jamb_l']}", False, C_BLK)
-    _dim_h(c, sxd, sxd + dopp, y_b1, oy - wt, oy - wt, f"OPENING {p['dop_w']}", False, C_BLK)
-    _dim_h(c, sxd + dopp, ox + W, y_b1, oy - wt, oy - wt, f"{p['jamb_r']}", False, C_BLK)
+    _dim_h(c, ox, dx, y_b1, oy - wt, oy - wt, f"{p['jamb_l']}", False, C_BLK)
+    _dim_h(c, dx, dx + dopp, y_b1, oy - wt, oy - wt, f"OPENING {p['dop_w']}", False, C_BLK)
+    _dim_h(c, dx + dopp, ox + W, y_b1, oy - wt, oy - wt, f"{p['jamb_r']}", False, C_BLK)
     _dim_h(c, ox, ox + W, y_b2, oy - wt, oy - wt, f"SHAFT WIDTH {p['sw_nom']}", False, C_BLK)
 
-    # Right Complete Dimension Chain
+    # Right Dimension Chain (Car Depth OR 90° Side Door Dimensions)
     x_r1 = ox + W + wt + 10
     x_r2 = ox + W + wt + 23
-    _dim_v(c, oy, cy1, x_r1, ox + W, cx1 + cwp, f"{p['fgap']}", False, C_BLK)
-    _dim_v(c, cy1, cy1 + cdp, x_r1, cx1 + cwp, cx1 + cwp, f"{p['car_outer_d']}", False, C_BLK)
-    _dim_v(c, cy1 + cdp, oy + D, x_r1, cx1 + cwp, ox + W, f"{p['rgap']}", False, C_BLK)
-    _dim_v(c, oy, oy + D, x_r2, ox + W, ox + W, f"SHAFT DEPTH {p['sd_nom']}", False, C_BLK)
-
-    # Left Complete Dimension Chain (Front -> CWT Rail 1 -> CW DBG -> CWT Rail 2 -> Rear)
-    if not p["is_cwt_rear"]:
-        x_l1 = ox - wt - 10
-        x_l2 = ox - wt - 23
-        _dim_v(c, oy, cwy1, x_l1, ox, cwx1, f"{int(round(p['cwt_y1']))}", True, C_BLK)
-        _dim_v(c, cwy1, cwy2, x_l1, cwx1, cwx1, f"{p['cwt_dbg']}", True, C_BLK)
-        _dim_v(c, cwy2, oy + D, x_l1, cwx1, ox, f"{int(round(p['sd_nom'] - p['cwt_y2']))}", True, C_BLK)
-        _dim_v(c, cwy1, cwy2, x_l2, cwx1, cwx1, f"CW DBG {p['cwt_dbg']}", True, C_BLU)
-
+    if is_90 and side_door_right:
+        _dim_v(c, oy, dy_s, x_r1, ox + W + wt, ox + W + wt, f"{int(round((dy_s - oy) / sc))}", False, C_BLK)
     c.showPage()
     c.save()
     return buf.getvalue()
