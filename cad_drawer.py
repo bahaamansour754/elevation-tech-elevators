@@ -134,110 +134,110 @@ def cell(y_top, h_row, lbl, val="", split_x=None, lbl2="", val2=""):
                 c.setFont("Helvetica-Bold", 6.8)
                 c.drawString(mx + 4, y_top - 17.5, str(val2))
 
-        y = ty + th
-        cell(y, 24, "LIFT SCHEME NAME", p["scheme"])
-        y -= 24
-        cell(y, 22, "CUSTOMER", p["client_en"])
-        y -= 22
-        cell(y, 23, "Date", datetime.now().strftime("%d/%m/%Y"), 0.38, "PROJECT NAME", p["loc_en"])
-        y -= 23
-        cell(y, 20, "SHAFT", f"{p['mat_en']} ({p['sw_mm']} x {p['sd_mm']} mm)")
-        y -= 20
-        cell(y, 20, "ROPING", "2 : 1 (GEARLESS TRACTION)")
-        y -= 20
-        cell(y, 20, "CAR FRAME", f"CENTER CANTILEVER SLING (DBG {p['car_dbg']})")
-        y -= 20
-        cell(y, 20, "DOOR TYPE", p["door_en"])
-        y -= 20
-        cell(y, 20, "DOOR SIZE", f"{p['dop_mm']} W x 2050 H mm (ROUGH {p['rough_w']})")
-        y -= 20
-        cell(y, 20, "CAR HEIGHT", "2200 mm CLEAR (OUTER 2350 mm)")
-        y -= 20
-    
-        # Rail Profiles Box (Exact EUF style with T-rail cross-sections)
-        rh = 44
-        c.line(tx, y - rh, tx + tw, y - rh)
-        mx = tx + tw * 0.37
-        mx2 = tx + tw * 0.74
-        c.line(mx, y, mx, y - rh)
-        c.line(mx2, y, mx2, y - rh)
-        c.setFillColor(colors.HexColor("#334155"))
-        c.setFont("Helvetica-Bold", 5.3)
-        c.drawString(tx + 4, y - 8, "CAR RAIL")
-        c.drawString(mx + 4, y - 8, "CW RAIL")
-        c.setFillColor(colors.HexColor("#0f172a"))
-        c.setFont("Helvetica-Bold", 6.4)
-        c.drawString(tx + 4, y - 38, p["car_rail_dim"])
-        c.drawString(mx + 4, y - 38, p["cwt_rail_dim"])
-        draw_t_rail_icon(c, tx + (mx - tx) / 2.0, y - 27, scale=1.15, angle=0)
-        draw_t_rail_icon(c, mx + (mx2 - mx) / 2.0, y - 27, scale=1.0, angle=0)
-        draw_t_rail_icon(c, mx2 + (tx + tw - mx2) / 2.0, y - 26, scale=1.35, angle=0)
-        c.setFont("Helvetica", 4.6)
-        c.drawCentredString(mx2 + (tx + tw - mx2) / 2.0, y - 38, "ISO 7465")
-        y -= rh
-    
-        cell(y, 21, "PULLY Ø", "320 / 400 mm", 0.45, "CAPACITY", f"{d['load']} KG ({d['prs']}P)")
-        y -= 21
-        cell(y, 21, "OVER HEAD", f"{p['oh_mm']} mm", 0.45, "PIT", f"{p['pit_mm']} mm")
-        y -= 21
-        cell(y, 21, "MACHINE TYPE", f"{str(d['m_type']).split()[0].upper()} • {d['speed']} • {p['stops']} STOPS")
-        y -= 21
-    
-        # Logo & Brand Box
-        logo_h = y - (ty + 78)
-        c.line(tx, ty + 78, tx + tw, ty + 78)
-        lg = "elevation logo.jpeg" if os.path.exists("elevation logo.jpeg") else ("logo.png" if os.path.exists("logo.png") else None)
-        if lg and logo_h > 30:
-            c.drawImage(lg, tx + tw / 2.0 - 26, ty + 78 + (logo_h - 36) / 2.0, width=52, height=36, preserveAspectRatio=True, mask="auto")
-        else:
-            c.setFillColor(colors.HexColor("#1e3a8a"))
-            c.setFont("Helvetica-Bold", 13)
-            c.drawCentredString(tx + tw / 2.0, ty + 78 + logo_h / 2.0 - 4, "ELEVATION TECH")
-    
-        y = ty + 78
-        cell(y, 24, "Sheet No.", "02 / 03", 0.45, "Ref. Drg. No.", p["ref"])
-        y -= 24
-        cell(y, 26, "Approved by", "CLIENT / CONSULTANT", 0.48, "Designed by", "ENG. BAHAA MANSOUR")
-        y -= 26
-        c.setFillColor(colors.HexColor("#0f172a"))
-        c.setFont("Helvetica-Bold", 7.4)
-        c.drawCentredString(tx + tw / 2.0, ty + 17, "Elevation Tech Elevators Co.")
-        c.setFillColor(colors.HexColor("#475569"))
-        c.setFont("Helvetica", 5.4)
-        c.drawCentredString(tx + tw / 2.0, ty + 9, "Riyadh - Saudi Arabia | ISO 8100-1 / EN 81-20")
-        c.drawCentredString(tx + tw / 2.0, ty + 2.5, "Engineering & Installations Department")
-        c.restoreState()
-        def render_euf_cad_page(c, lw, lh, d, p):
-        ix, iy, iw, ih = draw_cad_grid_border(c, lw, lh, p["scheme"])
-        tb_w = 185
-        tb_x = ix + iw - tb_w - 6
-        tb_y = iy + 6
-        tb_h = ih - 12
-        draw_euf_title_block(c, tb_x, tb_y, tb_w, tb_h, d, p)
-    
-        cad_x, cad_y = ix + 6, iy + 6
-        cad_w, cad_h = tb_x - cad_x - 8, ih - 12
-    
-        sw_mm, sd_mm = p["sw_mm"], p["sd_mm"]
-        cw_mm, cd_mm = p["cw_mm"], p["cd_mm"]
-        dop_mm, rough_w = p["dop_mm"], p["rough_w"]
-        car_cx, rl_mm, rr_mm = p["car_cx"], p["rl_mm"], p["rr_mm"]
-        car_dbg, bkt_l, bkt_r = p["car_dbg"], p["bkt_l"], p["bkt_r"]
-        jamb_l, jamb_r = p["jamb_l"], p["jamb_r"]
-        fgap, rgap, wtk = p["fgap"], p["rgap"], p["wtk"]
-        cwt_dbg, cwt_top, cwt_bot, gap_cwt = p["cwt_dbg"], p["cwt_top"], p["cwt_bot"], p["gap_cwt"]
-        is_st, is_rr, is_rt = p["is_st"], p["is_rr"], p["is_rt"]
-        is_tl, is_sm, is_180 = p["is_tl"], p["is_sm"], p["is_180"]
-    
-        sc = min((cad_w - 135.0) / max(1, sw_mm), (cad_h - 120.0) / max(1, sd_mm))
-        W, D = sw_mm * sc, sd_mm * sc
-        ox = cad_x + (cad_w - W) / 2.0 + 12.0
-        oy = cad_y + (cad_h - D) / 2.0 + 2.0
-        wt = 11 if is_st else 16
-    
-        # 1. Shaft Structure (Concrete with Gravel Hatch OR Steel Columns)
-        c.saveState()
-        if is_st:
+            y = ty + th
+            cell(y, 24, "LIFT SCHEME NAME", p["scheme"])
+            y -= 24
+            cell(y, 22, "CUSTOMER", p["client_en"])
+            y -= 22
+            cell(y, 23, "Date", datetime.now().strftime("%d/%m/%Y"), 0.38, "PROJECT NAME", p["loc_en"])
+            y -= 23
+            cell(y, 20, "SHAFT", f"{p['mat_en']} ({p['sw_mm']} x {p['sd_mm']} mm)")
+            y -= 20
+            cell(y, 20, "ROPING", "2 : 1 (GEARLESS TRACTION)")
+            y -= 20
+            cell(y, 20, "CAR FRAME", f"CENTER CANTILEVER SLING (DBG {p['car_dbg']})")
+            y -= 20
+            cell(y, 20, "DOOR TYPE", p["door_en"])
+            y -= 20
+            cell(y, 20, "DOOR SIZE", f"{p['dop_mm']} W x 2050 H mm (ROUGH {p['rough_w']})")
+            y -= 20
+            cell(y, 20, "CAR HEIGHT", "2200 mm CLEAR (OUTER 2350 mm)")
+            y -= 20
+        
+            # Rail Profiles Box (Exact EUF style with T-rail cross-sections)
+            rh = 44
+            c.line(tx, y - rh, tx + tw, y - rh)
+            mx = tx + tw * 0.37
+            mx2 = tx + tw * 0.74
+            c.line(mx, y, mx, y - rh)
+            c.line(mx2, y, mx2, y - rh)
+            c.setFillColor(colors.HexColor("#334155"))
+            c.setFont("Helvetica-Bold", 5.3)
+            c.drawString(tx + 4, y - 8, "CAR RAIL")
+            c.drawString(mx + 4, y - 8, "CW RAIL")
+            c.setFillColor(colors.HexColor("#0f172a"))
+            c.setFont("Helvetica-Bold", 6.4)
+            c.drawString(tx + 4, y - 38, p["car_rail_dim"])
+            c.drawString(mx + 4, y - 38, p["cwt_rail_dim"])
+            draw_t_rail_icon(c, tx + (mx - tx) / 2.0, y - 27, scale=1.15, angle=0)
+            draw_t_rail_icon(c, mx + (mx2 - mx) / 2.0, y - 27, scale=1.0, angle=0)
+            draw_t_rail_icon(c, mx2 + (tx + tw - mx2) / 2.0, y - 26, scale=1.35, angle=0)
+            c.setFont("Helvetica", 4.6)
+            c.drawCentredString(mx2 + (tx + tw - mx2) / 2.0, y - 38, "ISO 7465")
+            y -= rh
+        
+            cell(y, 21, "PULLY Ø", "320 / 400 mm", 0.45, "CAPACITY", f"{d['load']} KG ({d['prs']}P)")
+            y -= 21
+            cell(y, 21, "OVER HEAD", f"{p['oh_mm']} mm", 0.45, "PIT", f"{p['pit_mm']} mm")
+            y -= 21
+            cell(y, 21, "MACHINE TYPE", f"{str(d['m_type']).split()[0].upper()} • {d['speed']} • {p['stops']} STOPS")
+            y -= 21
+        
+            # Logo & Brand Box
+            logo_h = y - (ty + 78)
+            c.line(tx, ty + 78, tx + tw, ty + 78)
+            lg = "elevation logo.jpeg" if os.path.exists("elevation logo.jpeg") else ("logo.png" if os.path.exists("logo.png") else None)
+            if lg and logo_h > 30:
+                c.drawImage(lg, tx + tw / 2.0 - 26, ty + 78 + (logo_h - 36) / 2.0, width=52, height=36, preserveAspectRatio=True, mask="auto")
+            else:
+                c.setFillColor(colors.HexColor("#1e3a8a"))
+                c.setFont("Helvetica-Bold", 13)
+                c.drawCentredString(tx + tw / 2.0, ty + 78 + logo_h / 2.0 - 4, "ELEVATION TECH")
+        
+            y = ty + 78
+            cell(y, 24, "Sheet No.", "02 / 03", 0.45, "Ref. Drg. No.", p["ref"])
+            y -= 24
+            cell(y, 26, "Approved by", "CLIENT / CONSULTANT", 0.48, "Designed by", "ENG. BAHAA MANSOUR")
+            y -= 26
+            c.setFillColor(colors.HexColor("#0f172a"))
+            c.setFont("Helvetica-Bold", 7.4)
+            c.drawCentredString(tx + tw / 2.0, ty + 17, "Elevation Tech Elevators Co.")
+            c.setFillColor(colors.HexColor("#475569"))
+            c.setFont("Helvetica", 5.4)
+            c.drawCentredString(tx + tw / 2.0, ty + 9, "Riyadh - Saudi Arabia | ISO 8100-1 / EN 81-20")
+            c.drawCentredString(tx + tw / 2.0, ty + 2.5, "Engineering & Installations Department")
+            c.restoreState()
+            def render_euf_cad_page(c, lw, lh, d, p):
+            ix, iy, iw, ih = draw_cad_grid_border(c, lw, lh, p["scheme"])
+            tb_w = 185
+            tb_x = ix + iw - tb_w - 6
+            tb_y = iy + 6
+            tb_h = ih - 12
+            draw_euf_title_block(c, tb_x, tb_y, tb_w, tb_h, d, p)
+        
+            cad_x, cad_y = ix + 6, iy + 6
+            cad_w, cad_h = tb_x - cad_x - 8, ih - 12
+        
+            sw_mm, sd_mm = p["sw_mm"], p["sd_mm"]
+            cw_mm, cd_mm = p["cw_mm"], p["cd_mm"]
+            dop_mm, rough_w = p["dop_mm"], p["rough_w"]
+            car_cx, rl_mm, rr_mm = p["car_cx"], p["rl_mm"], p["rr_mm"]
+            car_dbg, bkt_l, bkt_r = p["car_dbg"], p["bkt_l"], p["bkt_r"]
+            jamb_l, jamb_r = p["jamb_l"], p["jamb_r"]
+            fgap, rgap, wtk = p["fgap"], p["rgap"], p["wtk"]
+            cwt_dbg, cwt_top, cwt_bot, gap_cwt = p["cwt_dbg"], p["cwt_top"], p["cwt_bot"], p["gap_cwt"]
+            is_st, is_rr, is_rt = p["is_st"], p["is_rr"], p["is_rt"]
+            is_tl, is_sm, is_180 = p["is_tl"], p["is_sm"], p["is_180"]
+        
+            sc = min((cad_w - 135.0) / max(1, sw_mm), (cad_h - 120.0) / max(1, sd_mm))
+            W, D = sw_mm * sc, sd_mm * sc
+            ox = cad_x + (cad_w - W) / 2.0 + 12.0
+            oy = cad_y + (cad_h - D) / 2.0 + 2.0
+            wt = 11 if is_st else 16
+        
+            # 1. Shaft Structure (Concrete with Gravel Hatch OR Steel Columns)
+            c.saveState()
+            if is_st:
             c.setFillColor(colors.HexColor("#f1f5f9"))
             c.setStrokeColor(colors.HexColor("#0284c7"))
             c.setLineWidth(1.0)
