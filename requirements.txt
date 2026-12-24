@@ -5,3 +5,5 @@ python-bidi
 ezdxf
 Pillow
 matplotlib
+pymupdf
+
