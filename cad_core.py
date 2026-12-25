@@ -540,7 +540,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
 
     # Right & Top Tiers: Plumb Line Rail Coordinates & Clearances
    
-     x_r1 = ox + W + wt + 22.0
+    x_r1 = ox + W + wt + 22.0
     _dim_v(c, oy, cly, x_r1, ox + W, ox + W, f"RAIL Y {int(round((cly - oy) / sc))}", False, C_BLU, fs=4.8)
     _dim_v(c, cly, oy + D, x_r1, ox + W, ox + W, f"{int(round((oy + D - cly) / sc))}", False, C_BLK, fs=4.8)
     _dim_h(c, ox, rl_draw, oy + D + wt + 9.0, ox, cly, f"R1={int(round((rl_draw - ox) / sc))}", True, C_RED, fs=4.5)
