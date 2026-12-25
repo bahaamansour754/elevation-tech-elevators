@@ -406,7 +406,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
             cx1 = min(ox + W - cwp - 16.0, ox + cwt_zone + (W - cwt_zone - cwp) / 2.0)
     cy1 = oy + run_gap + 5.5
     if is_90:
-        cx1 = (ox + W - cwp - run_gap - 5.5) if side_door_right else (ox + run_gap + 5.5)
+            cx1 = (ox + W - cwp - run_gap - 5.5) if side_door_right else (ox + run_gap + 5.5)
 
     c.setFillColor(colors.white)
     c.setStrokeColor(C_BLK)
