@@ -247,6 +247,8 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
         # Landing Door Cutout in Front Wall + Concrete Lintel Header
         c.setFillColor(colors.white)
         c.rect(ox - wt - 0.5, y_fl, wt + 1.0, door_h_px, fill=1, stroke=0)
+        if p.get("is_180"):
+         c.rect(ox + W_sec + wt, y_fl - 8, 45, 8, fill=1, stroke=1)
         c.setStrokeColor(C_BLK)
         c.rect(ox - wt + 2.0, y_fl, wt - 4.0, door_h_px, fill=1, stroke=1)
         # Concrete Lintel Beam above Door
