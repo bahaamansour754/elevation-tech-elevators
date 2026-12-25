@@ -544,12 +544,11 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.line(cx1 + cwp / 2.0 - 1.8, cy1 + 12.0, cx1 + cwp / 2.0 - 1.8, cy1 + cdp - 12.0)
         c.line(cx1 + cwp / 2.0 + 1.8, cy1 + 12.0, cx1 + cwp / 2.0 + 1.8, cy1 + cdp - 12.0)
 
-    # Complete Workshop & Site Installation Dimension Chains
+    # Complete Workshop & Site Installation Dimension Chains (Zero Overlap)
     _dim_h(c, cx1 + 3.0, cx1 + cwp - 3.0, cy1 + cdp * 0.34, cx1 + 3.0, cx1 + cwp - 3.0, f"CW {p.get('car_w', 1100)}", True, C_RED, fs=4.8)
     _dim_v(c, cy1 + 3.0, cy1 + cdp - 3.0, cx1 + cwp * 0.64, cy1 + 3.0, cy1 + cdp - 3.0, f"CD {p.get('car_d', 1200)}", False, C_RED, fs=4.8)
-    _dim_v(c, oy, cy1, dx1 + dw + 10.0, oy, cy1, "GAP 30", False, C_RED, fs=4.2)
 
-    # Bottom Tiers: Door Jambs + Opening + Net Shaft Width
+    # Bottom Tiers: Door Jambs + Opening + Running Clearance + Net Shaft Width
     y_b1 = oy - wt - 11.0
     y_b2 = oy - wt - 24.0
     _dim_h(c, ox, rx1, y_b1, oy, oy, f"{int(round((rx1 - ox) / sc))}", False, C_BLK, fs=4.8)
@@ -557,10 +556,10 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     _dim_h(c, rx1 + rw, ox + W, y_b1, oy, oy, f"{int(round((ox + W - rx1 - rw) / sc))}", False, C_BLK, fs=4.8)
     _dim_h(c, ox, ox + W, y_b2, oy - wt, oy - wt, f"SHAFT WIDTH {int(sw_net)}", False, C_BLK, fs=5.2)
 
-    # Left Tiers: Clearances + Car Outer Depth + Net Shaft Depth
+    # Left Tiers: Clearances (Including 30mm Running Gap) + Car Outer Depth + Net Shaft Depth
     x_l1 = ox - wt - 11.0
     x_l2 = ox - wt - 24.0
-    _dim_v(c, oy, cy1, x_l1, ox, cx1, f"{int(round((cy1 - oy) / sc))}", True, C_BLU, fs=4.6)
+    _dim_v(c, oy, cy1, x_l1, ox, cx1, f"GAP {int(round((cy1 - oy) / sc))}", True, C_RED, fs=4.5)
     _dim_v(c, cy1, cy1 + cdp, x_l1, cx1, cx1, f"CAR EXT {int(round(cdp / sc))}", True, C_BLK, fs=4.8)
     _dim_v(c, cy1 + cdp, oy + D, x_l1, cx1, ox, f"{int(round((oy + D - cy1 - cdp) / sc))}", True, C_BLU, fs=4.6)
     _dim_v(c, oy, oy + D, x_l2, ox - wt, ox - wt, f"SHAFT DEPTH {int(sd_net)}", True, C_BLK, fs=5.2)
@@ -578,7 +577,6 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         _dim_v(c, ry_1, ry_2, x_r1, ry_1, ry_2, f"DBG {int(round((ry_2 - ry_1) / sc))}", False, C_BLU, fs=4.8)
         _dim_v(c, ry_2, oy + D, x_r1, ry_2, ox + W, f"RY2={int(round((oy + D - ry_2) / sc))}", False, C_RED, fs=4.5)
         _dim_h(c, ox, rx_safe, oy + D + wt + 21.0, ox, ry_2, f"CAR RAIL X={int(round((rx_safe - ox) / sc))}", True, C_BLU, fs=4.8)
-        
 
     # Compact Compliance Notes Box (Bottom-Left - Zero Overlap with Shaft Dimensions)
     c.saveState()
