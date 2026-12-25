@@ -329,11 +329,29 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     c.setLineWidth(0.65)
     c.rect(car_x1 + 5, car_y1 + car_h_px + 3.5, car_w_px - 10, 13, fill=0, stroke=1)
 
-    # Counterweight near Pit
-    cwt_h_px = 42.0
-    c.setFillColor(colors.HexColor("#cbd5e1"))
-    c.setStrokeColor(C_BLK)
-    c.rect(rx_cwt - 4.0, oy_pit + 16, 8.0, cwt_h_px, fill=1, stroke=1)
+    # Counterweight near Pit (Auto-Synced with Plan View: Rear vs Side CWT)
+    is_180_sec = bool(p.get("is_180", False))
+    is_90_sec = bool(p.get("is_90", False))
+    cwt_rear_sec = (bool(p.get("cwt_rear_eff", True)) or is_90_sec) and (not is_180_sec)
+    cwt_h_px = max(24.0, 1800.0 * sc_y)
+    if cwt_rear_sec:
+        c.setFillColor(colors.HexColor("#cbd5e1"))
+        c.setStrokeColor(C_BLK)
+        c.setLineWidth(0.8)
+        c.rect(rx_cwt - 4.0, oy_pit + 16, 8.0, cwt_h_px, fill=1, stroke=1)
+        c.setFillColor(C_RED)
+        c.rect(rx_cwt - 3.0, oy_pit, 6.0, 16.0, fill=1, stroke=1)
+    else:
+        c.saveState()
+        c.setStrokeColor(C_BLU)
+        c.setLineWidth(0.65)
+        c.setDash(3, 2)
+        c.rect(car_x1 + car_w_px * 0.35, oy_pit + 16, 12.0, cwt_h_px, fill=0, stroke=1)
+        c.setDash()
+        c.setFillColor(C_RED)
+        c.rect(car_x1 + car_w_px * 0.35 + 3.0, oy_pit, 6.0, 16.0, fill=1, stroke=1)
+        c.restoreState()
+        
 
     # MRL Machine Bedplate Beam + Gearless Machine + Overspeed Governor (OSG)
     y_beam = y_slab_bot - 18.0
@@ -401,4 +419,12 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     c.setFillAlpha(0.24)
     draw_watermark(c, vx + vw / 2.0, vy + vh / 2.0)
     c.restoreState()
+    # Workshop & Site Installation Dimensions on Vertical Section
+    c.setFillColor(C_RED)
+    c.setFont("Helvetica-Bold", 4.6)
+    c.drawString(car_x1 + 3.0, car_y1 + car_h_px / 2.0, f"CH {int(p.get('car_h') or 2200)}")
+    c.setFillColor(C_BLU)
+    c.drawString(ox - wt - 42.0, y_ffl0 + door_h_px / 2.0, f"RO H {int(p.get('rough_h') or 2100)}")
+    c.drawString(rx_car + 5.0, oy_pit + 6.0, "BUF")
+    
     
