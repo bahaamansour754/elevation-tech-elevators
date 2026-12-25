@@ -85,6 +85,7 @@ raw_inputs = {
 }
 
 p = solve_elevator_design(raw_inputs)
+p["stops"] = stops
 if p["warnings"]:
     for w in p["warnings"]:
         st.warning(f"⚠️ {w}")
