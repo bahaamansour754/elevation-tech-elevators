@@ -424,9 +424,7 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.line(cx1 + cwp / 2.0, oy - wt - 4, cx1 + cwp / 2.0, oy + D + wt + 4)
     c.setDash()
 
-    # Car Sling Channel & Guide Rails (Direct Combined Console Bracket on CWT Side)
-    ry_1 = cy1 + cdp * 0.25
-    ry_2 = cy1 + cdp * 0.75
+    # Car Sling Channel & Guide Rails (Clean Plumb Alignment + Combined Console on CWT Side)
     rl_draw = cx1 - 6.5
     rr_draw = cx1 + cwp + 6.5
     is_r = bool(p.get("is_cwt_right", True))
@@ -448,6 +446,8 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
             _draw_rail_assembly(c, rl_draw, cly, ox, is_left=True)
             _draw_rail_assembly(c, rr_draw, cly, ox + W, is_left=False)
     else:
+        ry_1 = cy1 + cdp * 0.28
+        ry_2 = cy1 + cdp * 0.72
         rx_safe = (cx1 - 6.5) if side_door_right else (cx1 + cwp + 6.5)
         wall_safe = ox if side_door_right else (ox + W)
         _draw_rail_assembly(c, rx_safe, ry_1, wall_safe, is_left=side_door_right)
@@ -495,8 +495,9 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
         c.rect(bx, cwy2 - 3.5, bw, 7.0, fill=1, stroke=1)
         if not is_90:
             x_tie = (rr_draw + 4.5) if is_r else (rl_draw - 4.5)
-            c.rect(x_tie - 2.0, cwy1 - 3.5, 4.0, (cwy2 - cwy1) + 7.0, fill=1, stroke=1)
+            c.rect(x_tie - 1.8, cwy1 - 3.5, 3.6, (cwy2 - cwy1) + 7.0, fill=1, stroke=1)
         _dim_v(c, cwy1, cwy2, (ox + W + wt + 8) if is_r else (ox - wt - 8), cwcx, cwcx, f"CWT DBG {int(p.get('dbg_cwt') or 650)}", not is_r, C_BLU, fs=4.8)
+
     # Diverting Pulleys & Rope Lines Aligned Horizontally on Car Sling Axis (cly)
     c.setStrokeColor(C_BLU)
     c.setLineWidth(0.75)
@@ -507,31 +508,36 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     c.setLineWidth(0.45)
     c.line(cx1 + 12.0, cly - 1.8, cx1 + cwp - 12.0, cly - 1.8)
     c.line(cx1 + 12.0, cly + 1.8, cx1 + cwp - 12.0, cly + 1.8)
-    
 
-    # Multi-tier Dimension Chains
+    # Complete Workshop & Site Installation Dimension Chains
     _dim_h(c, cx1 + 3.0, cx1 + cwp - 3.0, cy1 + cdp * 0.34, cx1 + 3.0, cx1 + cwp - 3.0, f"CW {p.get('car_w', 1100)}", True, C_RED, fs=4.8)
     _dim_v(c, cy1 + 3.0, cy1 + cdp - 3.0, cx1 + cwp * 0.64, cy1 + 3.0, cy1 + cdp - 3.0, f"CD {p.get('car_d', 1200)}", False, C_RED, fs=4.8)
 
+    # Bottom Tiers: Door Jambs + Opening + Running Clearance + Net Shaft Width
     y_b1 = oy - wt - 11.0
     y_b2 = oy - wt - 24.0
     _dim_h(c, ox, rx1, y_b1, oy, oy, f"{int(round((rx1 - ox) / sc))}", False, C_BLK, fs=4.8)
-    _dim_h(c, dx1, dx1 + dw, y_b1, oy - 9.0, oy - 9.0, f"DOOR {int(dop_w)}", False, C_RED, fs=4.8)
+    _dim_h(c, dx1, dx1 + dw, y_b1, oy - 9.0, oy - 9.0, f"OPENING {int(dop_w)}", False, C_RED, fs=4.8)
     _dim_h(c, rx1 + rw, ox + W, y_b1, oy, oy, f"{int(round((ox + W - rx1 - rw) / sc))}", False, C_BLK, fs=4.8)
     _dim_h(c, ox, ox + W, y_b2, oy - wt, oy - wt, f"SHAFT WIDTH {int(sw_net)}", False, C_BLK, fs=5.2)
 
+    # Left Tiers: Clearances + Car Outer Depth + Net Shaft Depth
     x_l1 = ox - wt - 11.0
     x_l2 = ox - wt - 24.0
-    _dim_v(c, oy, cy1, x_l1, ox, cx1, f"{int(round((cy1 - oy) / sc))}", True, C_BLK, fs=4.8)
-    _dim_v(c, cy1, cy1 + cdp, x_l1, cx1, cx1, f"CAR D {int(round(cdp / sc))}", True, C_BLK, fs=4.8)
-    _dim_v(c, cy1 + cdp, oy + D, x_l1, cx1, ox, f"{int(round((oy + D - cy1 - cdp) / sc))}", True, C_BLK, fs=4.8)
+    _dim_v(c, oy, cy1, x_l1, ox, cx1, f"{int(round((cy1 - oy) / sc))}", True, C_BLU, fs=4.6)
+    _dim_v(c, cy1, cy1 + cdp, x_l1, cx1, cx1, f"CAR EXT {int(round(cdp / sc))}", True, C_BLK, fs=4.8)
+    _dim_v(c, cy1 + cdp, oy + D, x_l1, cx1, ox, f"{int(round((oy + D - cy1 - cdp) / sc))}", True, C_BLU, fs=4.6)
     _dim_v(c, oy, oy + D, x_l2, ox - wt, ox - wt, f"SHAFT DEPTH {int(sd_net)}", True, C_BLK, fs=5.2)
 
+    # Right & Top Tiers: Plumb Line Rail Coordinates & Clearances
     if not is_90:
         x_r1 = ox + W + wt + 22.0
         _dim_v(c, oy, cly, x_r1, ox + W, ox + W, f"RAIL Y {int(round((cly - oy) / sc))}", False, C_BLU, fs=4.8)
         _dim_v(c, cly, oy + D, x_r1, ox + W, ox + W, f"{int(round((oy + D - cly) / sc))}", False, C_BLK, fs=4.8)
-        _dim_h(c, cx1 - 6.5, cx1 + cwp + 6.5, oy + D + wt + 21.0, cly, cly, f"CAR DBG {p.get('dbg_car', 1380)}", True, C_BLU, fs=5.0)
+        _dim_h(c, ox, rl_draw, oy + D + wt + 9.0, ox, cly, f"R1={int(round((rl_draw - ox) / sc))}", True, C_RED, fs=4.5)
+        _dim_h(c, rl_draw, rr_draw, oy + D + wt + 21.0, cly, cly, f"CAR DBG {p.get('dbg_car', 1380)}", True, C_BLU, fs=5.0)
+        _dim_h(c, rr_draw, ox + W, oy + D + wt + 9.0, cly, ox + W, f"R2={int(round((ox + W - rr_draw) / sc))}", True, C_RED, fs=4.5)
+        
 
     # Compact Compliance Notes Box (Bottom-Left - Zero Overlap with Shaft Dimensions)
     c.saveState()
