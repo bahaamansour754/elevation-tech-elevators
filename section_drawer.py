@@ -110,7 +110,7 @@ def draw_vertical_section_page(c, p: dict, lw: float, lh: float):
     c.drawRightString(lw - m, m - 1, f"FILE: {p.get('ref_no', 'ET-2026')}_{p.get('rev', 'R0')}_SECTION.DWG | SBC 1101 / EN 81-20")
 
     # Dynamic Parameter Extraction (Guaranteed Sync with UI Inputs)
-    stops = max(2, int(p.get("stops") or p.get("num_stops") or 4))
+    stops = max(2, int(p.get("stops") or p.get("num_stops") or p.get("n_stops") or p.get("floors") or len(p.get("floor_heights", [])) or 3))
     pit = float(p.get("pit_mm") or p.get("pit") or 1200)
     trav = float(p.get("travel_mm") or p.get("travel") or ((stops - 1) * 3200))
     oh = float(p.get("oh_mm") or p.get("overhead") or 3600)
