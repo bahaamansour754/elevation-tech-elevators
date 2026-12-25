@@ -418,14 +418,13 @@ def render_cad_sheet_pdf(p: dict) -> bytes:
     if is_180:
         _draw_door_assembly(c, dx1, cy1 + cdp, dw, is_ctr, is_lo, pnls, is_car=True)
     if is_90:
-        cx_90 = (cx1 + cwp - 2.0) if side_door_right else (cx1 - 3.5)
+        cx_90 = (cx1 + cwp) if side_door_right else (cx1 - 5.5)
         y_90 = oy + D * 0.44 - dw / 2.0
         c.saveState()
         c.translate(cx_90 + (5.5 if side_door_right else 0.0), y_90)
         c.rotate(90)
         _draw_door_assembly(c, 0, 0, dw, is_ctr, is_lo, pnls, is_car=True)
         c.restoreState()
-
     cly = cy1 + cdp / 2.0
     c.setStrokeColor(C_RED)
     c.setLineWidth(0.35)
